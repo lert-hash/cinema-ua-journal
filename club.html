@@ -3470,8 +3470,8 @@ async function loadFullCatalog(){
 }
 /* loadUaPosters removed — posters now come from the correct cached map (FILMIMG / film-images.json), not from Wikidata P18 (which returns non-poster free images). */
 renderHome();startLive();loadWikidata();loadFilmImages();loadTrailers();loadDescriptions();loadFullCatalog().then(()=>{loadFilmImages();loadTrailers();if(window.cuReloadStates)cuReloadStates();});
-if(!location.search){ try{ go('journal'); }catch(e){} }
 if(typeof JX_ONLY!=='undefined'&&JX_ONLY){ const _go=window.go; window.go=function(v){ return _go(['home','afisha','collection','concierge','companions','tops','search','quiz','playlists','community','rewards','profile'].includes(v)?'journal':v); }; }
+if((typeof JX_ONLY!=='undefined'&&JX_ONLY)||!location.search){ try{ go('journal'); }catch(e){} }
 document.querySelector('.tabbar a[data-v="home"]')?.classList.add('on');
 
 /* ===== Онбординг новачка ===== */
