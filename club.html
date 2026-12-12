@@ -1234,6 +1234,32 @@
   body.jxonly .logo{cursor:pointer}
   body.jxonly #cuAuthBtn{margin-right:0}
   @media (max-width:760px){ body.jxonly main, body.jxonly .wrap{padding-bottom:0} }
+  /* ===== Share bar + light Top-20 (12.12) ===== */
+  .overlay.jxlight .jxshare{margin:34px 0 10px;padding:22px 0;border-top:1px solid #e6e2da;border-bottom:1px solid #e6e2da;text-align:center}
+  .overlay.jxlight .jxsh-h{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#8a8a8a;margin-bottom:14px}
+  .overlay.jxlight .jxsh-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .overlay.jxlight .jxsh{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #d9d4cb;border-radius:999px;background:#fff;color:#111;font-family:var(--sans);font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;line-height:1}
+  .overlay.jxlight .jxsh b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px;font-weight:800}
+  .overlay.jxlight .jxsh.fb b{background:#1877f2}.overlay.jxlight .jxsh.tg b{background:#229ed9}.overlay.jxlight .jxsh.wa b{background:#25d366}.overlay.jxlight .jxsh.vb b{background:#7360f2}.overlay.jxlight .jxsh.x b{background:#111}
+  .overlay.jxlight .jxsh:hover{border-color:#111}
+  .overlay.jxlight .jxsh.native{background:#111;color:#fff;border-color:#111}
+  @media (max-width:560px){ .overlay.jxlight .jxsh span{display:none} .overlay.jxlight .jxsh.native span,.overlay.jxlight .jxsh.copy span{display:inline} .overlay.jxlight .jxsh{padding:10px 12px} }
+  .overlay.jxlight .t20strip{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:0;background:#111;max-width:1100px;margin:0 auto}
+  .overlay.jxlight .t20strip img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+  .overlay.jxlight .t20strip img:nth-of-type(n+7){display:none}
+  .overlay.jxlight .t20strip .credit{position:absolute;right:10px;bottom:10px;font-size:10px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:3px 8px;border-radius:3px}
+  @media (max-width:640px){ .overlay.jxlight .t20strip{grid-template-columns:repeat(3,1fr)} .overlay.jxlight .t20strip img:nth-of-type(n+4){display:none} }
+  .overlay.jxlight .t20row{border-top:1px solid #e6e2da;cursor:default}
+  .overlay.jxlight .t20row:hover{background:#faf8f4}
+  .overlay.jxlight .t20row:hover .t20t{color:#111}
+  .overlay.jxlight .t20rank{color:#b8860b}
+  .overlay.jxlight .t20t{color:#111;font-family:var(--serif)}
+  .overlay.jxlight .t20y{color:#8a8a8a}
+  .overlay.jxlight .t20d{color:#555}
+  .overlay.jxlight .t20n{color:#333}
+  .overlay.jxlight .t20pos{background:#ece9e2}
+  body.jxonly .overlay.jxlight .t20go{display:none}
+  .overlay.jxlight .closeX{position:fixed;top:14px;right:14px;z-index:5;background:#111;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:16px;cursor:pointer}
   /* ===== Full-bleed images, no frame-in-frame (12.12) ===== */
   .jx .jx-shelf .jx-img{aspect-ratio:2/3;background:#111}
   .jx .jx-card .jx-img:has(img.pf-fg),.jx .jx-li .jx-img:has(img.pf-fg){background:#111}
@@ -1244,6 +1270,7 @@
   @media (max-width:640px){ .jx .jx-shelf{grid-template-columns:1fr 1fr} }
   /* ===== Brand: Cinema UA (company) + Journal (publication) ===== */
   body.jxonly .logo .tk{display:none}
+  body.jxonly header{position:relative}
   body.jxonly .jx-aboutlink{color:#f4efe4;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-right:18px;cursor:pointer;opacity:.75;white-space:nowrap;text-decoration:none}
   body.jxonly .jx-aboutlink:hover{opacity:1}
   @media (max-width:560px){ body.jxonly .jx-aboutlink{display:none} }
@@ -2864,6 +2891,23 @@ const JX_SECMAP={'Technology':'Технології кіно','Interviews':'Зі
 const JX_SECLABEL={'Ukrainian Cinema':'Українське кіно','Festivals & Awards':'Фестивалі та нагороди','Industry':'Індустрія','Entertainment':'Entertainment','Технології кіно':'Технології кіно','Рецензії':'Рецензії','Зірки':'Зірки та інтервʼю'};
 const JX_ONLY=true; // the site runs as a standalone Journal for now
 if(JX_ONLY){ document.body.classList.add('jxonly'); try{ document.title='Cinema UA Journal — видання кінокомпанії Cinema UA'; const ab=document.getElementById('cuAuthBtn'); if(ab&&!document.querySelector('.jx-aboutlink')){ const l=document.createElement('a'); l.className='jx-aboutlink'; l.textContent='Про компанію'; l.onclick=()=>{ try{ if(document.getElementById('overlay')?.classList.contains('show')||getComputedStyle(document.getElementById('overlay')).display!=='none') closeModal(); }catch(e){}; go('journal'); setTimeout(()=>{const t=document.getElementById('jxAbout'); t&&t.scrollIntoView({behavior:'smooth'});},120); }; ab.parentNode.insertBefore(l,ab); } }catch(e){} try{ document.querySelector('header .logo').setAttribute('onclick',"go('journal')"); }catch(e){} }
+
+function jxShareUrl(a){ return location.origin+location.pathname+'?a='+a.id; }
+function jxShareBar(a){
+  const u=encodeURIComponent(jxShareUrl(a)), t=encodeURIComponent(a.title||'Cinema UA Journal');
+  const L=(href,cls,label,ic)=>`<a class="jxsh ${cls}" href="${href}" target="_blank" rel="noopener" aria-label="${label}">${ic}<span>${label}</span></a>`;
+  return `<div class="jxshare"><div class="jxsh-h">Поділитися</div><div class="jxsh-row">`
+   + (navigator.share?`<button class="jxsh native" onclick="jxNativeShare(${a.id})">↗<span>Надіслати</span></button>`:'')
+   + L('https://www.facebook.com/sharer/sharer.php?u='+u,'fb','Facebook','<b>f</b>')
+   + L('https://t.me/share/url?url='+u+'&text='+t,'tg','Telegram','<b>✈</b>')
+   + L('https://wa.me/?text='+t+'%20'+u,'wa','WhatsApp','<b>✆</b>')
+   + L('viber://forward?text='+t+'%20'+u,'vb','Viber','<b>☏</b>')
+   + L('https://twitter.com/intent/tweet?url='+u+'&text='+t,'x','X','<b>𝕏</b>')
+   + `<button class="jxsh copy" onclick="jxCopyLink(${a.id},this)">🔗<span>Скопіювати посилання</span></button></div></div>`;
+}
+function jxNativeShare(id){ const a=ARTICLES.find(x=>x.id===id); if(!a)return; navigator.share({title:a.title,text:a.dek||a.title,url:jxShareUrl(a)}).catch(()=>{}); }
+function jxCopyLink(id,btn){ const a=ARTICLES.find(x=>x.id===id); const url=a?jxShareUrl(a):location.href; const done=()=>{ try{ btn.querySelector('span').textContent='Скопійовано ✓'; setTimeout(()=>{btn.querySelector('span').textContent='Скопіювати посилання';},1800);}catch(e){} }; try{ navigator.clipboard.writeText(url).then(done,()=>{prompt('Посилання на статтю:',url);}); }catch(e){ prompt('Посилання на статтю:',url); } }
+window.addEventListener('load',()=>{ try{ const v=new URLSearchParams(location.search).get('a'); if(!v)return; let n=0; const t=setInterval(()=>{ n++; if(v==='top20'){ clearInterval(t); try{openTop20();}catch(e){} return; } const id=+v; if(ARTICLES.some(x=>x.id===id)){ clearInterval(t); openArticle(id); } else if(n>40){ clearInterval(t); } },200); }catch(e){} });
 function jxLogo(dark){ try{ const src=document.querySelector('header .logo .logoimg').src; if(!dark) return src; const b=src.split(',')[1]; return 'data:image/svg+xml;base64,'+btoa(atob(b).replace(/fill="white"/g,'fill="#111111"')); }catch(e){ return ''; } }
 function jxLandscape(a){ const h=(a&&a.heroUrl)||''; return !!(h && !a.heroTall && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(h) && h.indexOf('metahub')<0); }
 const JX_SECORDER=['Entertainment','Ukrainian Cinema','Технології кіно','Festivals & Awards','Industry','Рецензії','Зірки'];
@@ -2886,7 +2930,7 @@ function renderJournal(){
   secs.sort((p,q)=>{const i=JX_SECORDER.indexOf(p),j=JX_SECORDER.indexOf(q);return (i<0?99:i)-(j<0?99:j);});
   const _mn=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];const _d=new Date();
   const wk=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'][_d.getDay()];
-  const mast=`<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Видання кінокомпанії <img class="jx-eyelogo" src="${jxLogo(true)}" alt="Cinema UA"></div><div class="jx-logo jx-logo1">Journal</div><div class="jx-dateline"><span>${wk}, ${_d.getDate()} ${_mn[_d.getMonth()]} ${_d.getFullYear()}</span><span>${list.length} матеріалів</span><span>Київ</span></div></div></div>
+  const mast=`<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Український кіножурнал · щотижня</div><div class="jx-logo">CINEMA <i>UA</i> JOURNAL</div><div class="jx-dateline"><span>${wk}, ${_d.getDate()} ${_mn[_d.getMonth()]} ${_d.getFullYear()}</span><span>${list.length} матеріалів</span><span>Київ</span></div></div></div>
     <nav class="jx-nav"><div class="jx-navin"><button class="${jxCur==='all'?'on':''}" onclick="jxGo('all')">Головна</button>${secs.map(s=>`<button class="${jxCur===s?'on':''}" onclick="jxGo('${s.replace(/'/g,"\\'")}')">${jxLabel(s)}</button>`).join('')}<button onclick="openTop20()">Топ-20</button></div></nav>`;
   if(jxCur!=='all'){
     const items=list.filter(a=>jxSec(a)===jxCur);
@@ -3090,16 +3134,16 @@ const overlay=document.getElementById('overlay'),modal=document.getElementById('
 function openFilm(id){cur=id;mode="film";pickStars=0;draw();show()}
 function openArticle(id){cur=id;mode="article";drawArticle();show()}
 function openTop20(){mode="top20";drawTop20();show()}
-function t20open(imdb){ const id=(typeof imdbToLocal==='function')?imdbToLocal(imdb):null; if(id&&FILMS.find(x=>x.id===id)){ openFilm(id); } else { toast('Цей фільм зʼявиться в каталозі найближчим часом'); } }
+function t20open(imdb){ if(typeof JX_ONLY!=='undefined'&&JX_ONLY)return; const id=(typeof imdbToLocal==='function')?imdbToLocal(imdb):null; if(id&&FILMS.find(x=>x.id===id)){ openFilm(id); } else { toast('Цей фільм зʼявиться в каталозі найближчим часом'); } }
 function drawTop20(){
-  const hero=imgB(TOP20[0].imdb);
-  modal.innerHTML=`<button class="closeX" onclick="closeModal()">✕</button><div class="art"><div class="hero2"><img class="pf-bg" src="${hero}" alt="" aria-hidden="true" onerror="this.remove()"><div class="g"></div><div class="credit">Фото: «Хрещений батько» (Paramount Pictures)</div></div><div class="body"><div class="kicker">Спецпроєкт · Канон Cinema UA</div><h1>Топ-20 фільмів планети</h1><p class="dek">Двадцять фільмів, які найчастіше називають найкращими в історії — за опитуваннями критиків (Sight &amp; Sound), Американським кіноінститутом (AFI) та глядацькими рейтингами.</p><div class="artbyline"><div class="meta">Cinema UA Club · за консенсусом критиків і глядачів</div></div>`+
+  const strip=TOP20.slice(0,10).map(m=>imgP(m.imdb)).filter(Boolean);
+  modal.innerHTML=`<button class="artback" onclick="closeModal()"><span class="ar">←</span> Назад</button><div class="art"><div class="t20strip">${strip.map(u=>`<img src="${u}" alt="" onerror="this.remove()">`).join('')}<div class="credit">Постери: пресматеріали студій</div></div><div class="body"><div class="kicker">Спецпроєкт · Канон Cinema UA</div><h1>Топ-20 фільмів планети</h1><p class="dek">Двадцять фільмів, які найчастіше називають найкращими в історії, за опитуваннями критиків (Sight &amp; Sound), Американським кіноінститутом (AFI) та глядацькими рейтингами.</p><div class="artbyline"><div class="meta">Cinema UA Journal · за консенсусом критиків і глядачів</div></div>`+
   `<div class="t20list">`+TOP20.map(m=>`<div class="t20row" onclick="t20open('${m.imdb}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')t20open('${m.imdb}')">
       <div class="t20rank">${m.r}</div>
       <div class="t20pos">${imgP(m.imdb)?`<img src="${imgP(m.imdb)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
       <div class="t20info"><div class="t20t">${m.t} <span class="t20y">${m.y}</span></div><div class="t20d">реж. ${m.d}</div><div class="t20n">${m.note}</div><span class="t20go">Відкрити фільм →</span></div>
     </div>`).join('')+`</div>`+
-  `<div class="note">Рейтинг укладено за відкритими джерелами (опитування критиків Sight &amp; Sound 2022, списки AFI, глядацький IMDb Top). Постери й кадри — з пресматеріалів для редакційного використання.</div></div></div>`;
+  `<div class="note">Рейтинг укладено за відкритими джерелами (опитування критиків Sight &amp; Sound 2022, списки AFI, глядацький IMDb Top). Постери й кадри взято з пресматеріалів для редакційного використання.</div></div></div>`;
 }
 /* ===== Хроніка українського кіно (енциклопедія) ===== */
 const UACHRON=[
@@ -3176,7 +3220,7 @@ function watchStart(id){
 }
 let _ovHist=false;
 function _finishClose(){overlay.classList.remove('show','page');document.body.style.overflow='';overlay.onscroll=null;if(typeof modal!=='undefined'&&modal)modal.innerHTML='';if(window._cuRec){try{window._cuRec.stop();}catch(e){}}_ovHist=false;}
-function show(){const page=(mode==='film'||mode==='article');overlay.classList.toggle('jxlight',mode==='article');const already=overlay.classList.contains('show');overlay.classList.toggle('page',page);overlay.classList.add('show');document.body.style.overflow='hidden';overlay.scrollTop=0;if(!already){try{history.pushState({cuOv:1},'');}catch(e){}_ovHist=true;}}
+function show(){const page=(mode==='film'||mode==='article'||mode==='top20');overlay.classList.toggle('jxlight',mode==='article'||mode==='top20');const already=overlay.classList.contains('show');overlay.classList.toggle('page',page);overlay.classList.add('show');document.body.style.overflow='hidden';overlay.scrollTop=0;const _u=(mode==='article'&&cur!=null)?(location.pathname+'?a='+cur):(mode==='top20'?location.pathname+'?a=top20':undefined);if(!already){try{history.pushState({cuOv:1},'',_u);}catch(e){}_ovHist=true;}else if(_u){try{history.replaceState({cuOv:1},'',_u);}catch(e){}}}
 function closeModal(){if(_ovHist){_ovHist=false;try{history.back();}catch(e){_finishClose();}}else{_finishClose();}}
 window.addEventListener('popstate',function(){if(overlay.classList.contains('show'))_finishClose();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
@@ -3222,7 +3266,7 @@ function drawArticle(){
       ${a.dek?`<p class="dek">${a.dek}</p>`:''}
       <div class="artbyline"><div class="meta">Cinema UA Journal${a.date?' · '+a.date:''} · ${rmin} хв читання</div><button class="artsave ${saved?'on':''}" onclick="cuArtSave(${a.id},this)">${saved?'✓ Збережено':'🔖 Зберегти'}</button></div>
       <div class="artbody">${bodyHtml}</div>
-      <div class="artend">◆ ◆ ◆</div>
+      <div class="artend">◆ ◆ ◆</div>${jxShareBar(a)}
       ${filmBlock}
       ${reactBar}
       ${relBlock}
