@@ -1225,6 +1225,28 @@
   .overlay.jxlight .am-card .am-t{color:#111;font-family:var(--serif);font-size:17px;line-height:1.2}
   .overlay.jxlight .closeX{background:#fff;color:#111;border-color:#ddd}
 
+
+  /* ===== Journal-only mode: the club chrome is hidden while we focus on the Journal ===== */
+  body.jxonly nav.main, body.jxonly .gsearch, body.jxonly .burger, body.jxonly .citypick, body.jxonly .userchip, body.jxonly nav.tabbar, body.jxonly #cuInstall, body.jxonly .artfilm-card{display:none !important}
+  body.jxonly header .bar{justify-content:space-between}
+  body.jxonly .logo{cursor:pointer}
+  body.jxonly #cuAuthBtn{margin-right:0}
+  @media (max-width:760px){ body.jxonly main, body.jxonly .wrap{padding-bottom:0} }
+  /* ===== Poster-only articles: show the poster honestly (no blurred backdrop) ===== */
+  .jx .jx-img img.pf-bg.pf-bg{display:none}
+  .jx .jx-img:has(img.pf-fg){background:#ece9e2 radial-gradient(ellipse at 50% 40%,#f7f5f0 0%,#e4e0d8 70%,#d9d4cb 100%)}
+  .jx .jx-img img.pf-fg.pf-fg{max-height:92%;max-width:70%;box-shadow:0 10px 26px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);border-radius:2px}
+  .jx .jx-li .jx-img img.pf-fg.pf-fg{max-height:94%;max-width:86%;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  .jx .jx-lead.pmode{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+  .jx .jx-lead.pmode .jx-img{aspect-ratio:4/5}
+  .jx .jx-lead.pmode .jx-img img.pf-fg.pf-fg{max-height:96%;max-width:92%}
+  .jx .jx-lead.pmode .jx-k{margin-top:0 !important}
+  .jx .jx-lead.pmode h2{font-size:clamp(28px,3.4vw,46px)}
+  @media (max-width:640px){.jx .jx-lead.pmode{grid-template-columns:1fr}.jx .jx-lead.pmode .jx-img{aspect-ratio:4/5;max-width:70%;margin:0 auto}}
+  .overlay.jxlight .art .hero2:has(img.pf-fg){aspect-ratio:auto;height:clamp(360px,56vh,640px);background:#ece9e2 radial-gradient(ellipse at 50% 40%,#f7f5f0 0%,#e4e0d8 70%,#d9d4cb 100%)}
+  .overlay.jxlight .art .hero2 img.pf-bg.pf-bg{display:none}
+  .overlay.jxlight .art .hero2 img.pf-fg.pf-fg{max-height:90%;max-width:80%;box-shadow:0 18px 40px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06)}
+
 </style>
 </head>
 <body>
@@ -2813,6 +2835,9 @@ function jxDate(a){ const s=String(a.date||'').trim().toLowerCase(); if(!s)retur
   m=s.match(/(\d{4})/); return m?Date.UTC(+m[1],0,1):0; }
 const JX_SECMAP={'Technology':'Технології кіно','Interviews':'Зірки','Інтервʼю':'Зірки',"Інтерв'ю":'Зірки'};
 const JX_SECLABEL={'Ukrainian Cinema':'Українське кіно','Festivals & Awards':'Фестивалі та нагороди','Industry':'Індустрія','Entertainment':'Entertainment','Технології кіно':'Технології кіно','Рецензії':'Рецензії','Зірки':'Зірки та інтервʼю'};
+const JX_ONLY=true; // the site runs as a standalone Journal for now
+if(JX_ONLY){ document.body.classList.add('jxonly'); try{ document.querySelector('header .logo').setAttribute('onclick',"go('journal')"); }catch(e){} }
+function jxLandscape(a){ const h=(a&&a.heroUrl)||''; return !!(h && !a.heroTall && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(h) && h.indexOf('metahub')<0); }
 const JX_SECORDER=['Entertainment','Ukrainian Cinema','Технології кіно','Festivals & Awards','Industry','Рецензії','Зірки'];
 function jxSec(a){ return JX_SECMAP[a.sec]||a.sec||'Entertainment'; }
 function jxLabel(s){ return JX_SECLABEL[s]||s; }
@@ -2842,7 +2867,7 @@ function renderJournal(){
   const lead=list[0]; const side=list.slice(1,6); const fresh=list.slice(6,12);
   const persona=INTERVIEWS.find(a=>(a.imdb&&FILMIMG[a.imdb])||(a.heroUrl&&!/journal\//.test(a.heroUrl)))||null;
   let html=mast+`<div class="jx-wrap">`;
-  if(lead){ html+=`<div class="jx-top"><div class="jx-lead" onclick="openArticle(${lead.id})">${jxMedia(lead,'wide')}<div class="jx-k" style="margin-top:18px">Головне · ${jxLabel(jxSec(lead))}</div><h2>${lead.title}</h2><p class="dek">${lead.dek||lead.ex||''}</p>${jxMeta(lead)}</div>
+  if(lead){ const pm=!jxLandscape(lead); html+=`<div class="jx-top"><div class="jx-lead ${pm?'pmode':''}" onclick="openArticle(${lead.id})">${jxMedia(lead,pm?'tall':'wide')}<div><div class="jx-k" style="margin-top:18px">Головне · ${jxLabel(jxSec(lead))}</div><h2>${lead.title}</h2><p class="dek">${lead.dek||lead.ex||''}</p>${jxMeta(lead)}</div></div>
       <aside class="jx-side"><div class="jx-sidehead">Головне зараз</div>${side.map((a,i)=>`<div class="jx-li" onclick="openArticle(${a.id})"><span class="n">${i+1}</span><div><div class="jx-k">${jxLabel(jxSec(a))}</div><h4>${a.title}</h4></div>${jxMedia(a)}</div>`).join('')}</aside></div>`; }
   if(persona){ html+=`<div class="jx-persona" onclick="openArticle(${persona.id})">${jxMedia(persona,'tall')}<div><div class="jx-k">Персона номера · ${persona.star||''}</div><blockquote>${(persona.quote||persona.title||'').replace(/^«|»$/g,'')}</blockquote><div class="who">${persona.star||''}</div><p class="ex">${persona.ex||''}</p><button class="jx-btn">Читати інтервʼю</button></div></div>`; }
   if(fresh.length){ html+=`<div class="jx-sh"><h3>Свіже в журналі</h3></div><div class="jx-grid3">${fresh.map(a=>jxCard(a)).join('')}</div>`; }
@@ -3446,6 +3471,7 @@ async function loadFullCatalog(){
 /* loadUaPosters removed — posters now come from the correct cached map (FILMIMG / film-images.json), not from Wikidata P18 (which returns non-poster free images). */
 renderHome();startLive();loadWikidata();loadFilmImages();loadTrailers();loadDescriptions();loadFullCatalog().then(()=>{loadFilmImages();loadTrailers();if(window.cuReloadStates)cuReloadStates();});
 if(!location.search){ try{ go('journal'); }catch(e){} }
+if(typeof JX_ONLY!=='undefined'&&JX_ONLY){ const _go=window.go; window.go=function(v){ return _go(['home','afisha','collection','concierge','companions','tops','search','quiz','playlists','community','rewards','profile'].includes(v)?'journal':v); }; }
 document.querySelector('.tabbar a[data-v="home"]')?.classList.add('on');
 
 /* ===== Онбординг новачка ===== */
