@@ -1227,7 +1227,7 @@
 
 
   /* ===== Journal-only mode: the club chrome is hidden while we focus on the Journal ===== */
-  body.jxonly #toast, body.jxonly nav.main, body.jxonly .gsearch, body.jxonly .burger, body.jxonly .citypick, body.jxonly .userchip, body.jxonly nav.tabbar, body.jxonly #cuInstall, body.jxonly .artfilm-card{display:none !important}
+  body.jxonly .proto, body.jxonly #toast, body.jxonly nav.main, body.jxonly .gsearch, body.jxonly .burger, body.jxonly .citypick, body.jxonly .userchip, body.jxonly nav.tabbar, body.jxonly #cuInstall, body.jxonly .artfilm-card{display:none !important}
   body.jxonly header .bar{justify-content:space-between}
   body.jxonly .logo{cursor:pointer}
   body.jxonly #cuAuthBtn{margin-right:0}
@@ -1250,7 +1250,9 @@
   .jx .jx-about{margin-top:56px;background:#0b0a08;color:#f4efe4;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:10px 48px;align-items:center}
   .jx .jx-about-k{grid-column:1/-1;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:#f6c000}
   .jx .jx-about-logo{font-family:var(--sans);font-weight:900;font-size:clamp(34px,5vw,58px);letter-spacing:.06em;line-height:1}
-  .jx .jx-about-logo i{font-style:normal;color:#f6c000}
+  .jx .jx-about-logo img{display:block;width:100%;max-width:340px;height:auto}
+  .jx .jx-eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .jx .jx-eyelogo{height:13px;width:auto;display:inline-block;position:relative;top:-1px}
   .jx .jx-about-txt p{font-family:var(--read);font-size:clamp(15px,1.4vw,18px);line-height:1.6;color:#e4ddd0;margin:0 0 10px}
   @media (max-width:760px){ .jx .jx-about{grid-template-columns:1fr} }
   /* ===== Poster-only articles: show the poster honestly (no blurred backdrop) ===== */
@@ -1677,6 +1679,9 @@ const INTERVIEWS=[
  {id:21,sec:"Зірки",img:"world",imdb:"tt10640346",credit:"Ілюстративне фото: «Вавилон» (Paramount Pictures)",star:"Максим Гай",title:"Максим Гай про найважчу роль у карʼєрі",ex:"Актор — про підготовку, страх і сцену, яку переписували 20 разів.",body:["(Вигаданий персонаж — концепт рубрики «Зірки».) «Я не спав нормально місяць. Але саме тоді зрозумів, навіщо все це», — згадує Максим."]},
  {id:22,sec:"Зірки",img:"fest",imdb:"tt8999762",credit:"Ілюстративне фото: «Бруталіст» (A24)",star:"Ірина Кравець",title:"Режисерка Ірина Кравець — про шлях до Канн",ex:"Про перший повний метр, продюсерів і чому не варто боятися відмов.",body:["(Вигаданий персонаж — концепт рубрики «Зірки».) «Мені відмовили 14 разів. Пʼятнадцятий — сказали так»."]}
 ];
+// Demo placeholders from the prototype (fictional people, empty rubric) never go to the public journal
+for(let i=INTERVIEWS.length-1;i>=0;i--){ if(/Вигаданий персонаж/.test((INTERVIEWS[i].body||[]).join(' '))) INTERVIEWS.splice(i,1); }
+for(let i=ARTICLES.length-1;i>=0;i--){ if(/^Голоси тижня/.test(ARTICLES[i].title||'')) ARTICLES.splice(i,1); }
 ARTICLES.push(...INTERVIEWS);
 const TOP20=[
  {r:1,t:"Хрещений батько",y:1972,d:"Френсіс Форд Коппола",imdb:"tt0068646",note:"Сімейна сага, що стала мірилом усього американського кіно."},
@@ -2857,6 +2862,7 @@ const JX_SECMAP={'Technology':'Технології кіно','Interviews':'Зі
 const JX_SECLABEL={'Ukrainian Cinema':'Українське кіно','Festivals & Awards':'Фестивалі та нагороди','Industry':'Індустрія','Entertainment':'Entertainment','Технології кіно':'Технології кіно','Рецензії':'Рецензії','Зірки':'Зірки та інтервʼю'};
 const JX_ONLY=true; // the site runs as a standalone Journal for now
 if(JX_ONLY){ document.body.classList.add('jxonly'); try{ document.title='Cinema UA Journal — видання кінокомпанії Cinema UA'; const ab=document.getElementById('cuAuthBtn'); if(ab&&!document.querySelector('.jx-aboutlink')){ const l=document.createElement('a'); l.className='jx-aboutlink'; l.textContent='Про компанію'; l.onclick=()=>{ try{ if(document.getElementById('overlay')?.classList.contains('show')||getComputedStyle(document.getElementById('overlay')).display!=='none') closeModal(); }catch(e){}; go('journal'); setTimeout(()=>{const t=document.getElementById('jxAbout'); t&&t.scrollIntoView({behavior:'smooth'});},120); }; ab.parentNode.insertBefore(l,ab); } }catch(e){} try{ document.querySelector('header .logo').setAttribute('onclick',"go('journal')"); }catch(e){} }
+function jxLogo(dark){ try{ const src=document.querySelector('header .logo .logoimg').src; if(!dark) return src; const b=src.split(',')[1]; return 'data:image/svg+xml;base64,'+btoa(atob(b).replace(/fill="white"/g,'fill="#111111"')); }catch(e){ return ''; } }
 function jxLandscape(a){ const h=(a&&a.heroUrl)||''; return !!(h && !a.heroTall && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(h) && h.indexOf('metahub')<0); }
 const JX_SECORDER=['Entertainment','Ukrainian Cinema','Технології кіно','Festivals & Awards','Industry','Рецензії','Зірки'];
 function jxSec(a){ return JX_SECMAP[a.sec]||a.sec||'Entertainment'; }
@@ -2877,7 +2883,7 @@ function renderJournal(){
   secs.sort((p,q)=>{const i=JX_SECORDER.indexOf(p),j=JX_SECORDER.indexOf(q);return (i<0?99:i)-(j<0?99:j);});
   const _mn=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];const _d=new Date();
   const wk=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'][_d.getDay()];
-  const mast=`<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Видання кінокомпанії <b>Cinema <i>UA</i></b></div><div class="jx-logo jx-logo1">Journal</div><div class="jx-dateline"><span>${wk}, ${_d.getDate()} ${_mn[_d.getMonth()]} ${_d.getFullYear()}</span><span>${list.length} матеріалів</span><span>Київ</span></div></div></div>
+  const mast=`<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Видання кінокомпанії <img class="jx-eyelogo" src="${jxLogo(true)}" alt="Cinema UA"></div><div class="jx-logo jx-logo1">Journal</div><div class="jx-dateline"><span>${wk}, ${_d.getDate()} ${_mn[_d.getMonth()]} ${_d.getFullYear()}</span><span>${list.length} матеріалів</span><span>Київ</span></div></div></div>
     <nav class="jx-nav"><div class="jx-navin"><button class="${jxCur==='all'?'on':''}" onclick="jxGo('all')">Головна</button>${secs.map(s=>`<button class="${jxCur===s?'on':''}" onclick="jxGo('${s.replace(/'/g,"\\'")}')">${jxLabel(s)}</button>`).join('')}<button onclick="openTop20()">Топ-20</button></div></nav>`;
   if(jxCur!=='all'){
     const items=list.filter(a=>jxSec(a)===jxCur);
@@ -2892,9 +2898,11 @@ function renderJournal(){
   if(persona){ html+=`<div class="jx-persona" onclick="openArticle(${persona.id})">${jxMedia(persona,'tall')}<div><div class="jx-k">Персона номера · ${persona.star||''}</div><blockquote>${(persona.quote||persona.title||'').replace(/^«|»$/g,'')}</blockquote><div class="who">${persona.star||''}</div><p class="ex">${persona.ex||''}</p><button class="jx-btn">Читати інтервʼю</button></div></div>`; }
   if(fresh.length){ html+=`<div class="jx-sh"><h3>Свіже в журналі</h3></div><div class="jx-grid3">${fresh.map(a=>jxCard(a)).join('')}</div>`; }
   html+=`<div class="jx-band" onclick="openTop20()"><div><div class="jx-k">Спецпроєкт · Канон Cinema UA</div><h3>Топ-20 фільмів планети</h3><p>Двадцять найкращих фільмів в історії: постери, режисери і короткий вердикт редакції.</p></div><div class="jx-img"><img class="pf-land" src="${imgP('tt0068646')}" alt="" loading="lazy" onerror="this.remove()"></div></div>`;
-  secs.forEach(s=>{ const items=list.filter(a=>jxSec(a)===s&&a!==lead).slice(0,4); if(!items.length)return;
+  const _seen=new Set(), _imgs=new Set(); const _key=a=>(jxLandscape(a)?a.heroUrl:(a.imdb||a.heroUrl||('id'+a.id)));
+  [lead,...side,...fresh].filter(Boolean).forEach(a=>{_seen.add(a);_imgs.add(_key(a));});
+  secs.forEach(s=>{ const items=[]; for(const a of list){ if(items.length>=4)break; if(jxSec(a)!==s||_seen.has(a)||_imgs.has(_key(a)))continue; items.push(a); _seen.add(a); _imgs.add(_key(a)); } if(!items.length)return;
     html+=`<div class="jx-sh"><h3>${jxLabel(s)}</h3><span class="all" onclick="jxGo('${s.replace(/'/g,"\\'")}')">Усі матеріали →</span></div><div class="jx-grid4 jx-shelf">${items.map(a=>jxCard(a)).join('')}</div>`; });
-  html+=`<section class="jx-about" id="jxAbout"><div class="jx-about-k">Про кінокомпанію</div><div class="jx-about-logo">CINEMA <i>UA</i></div><div class="jx-about-txt"><p>Cinema UA — українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щотижня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p>Зараз у виробництві — «Брудний Ангел», чорно-білий нуар-трилер режисера Вови Лерта.</p></div></section>`;
+  html+=`<section class="jx-about" id="jxAbout"><div class="jx-about-k">Про кінокомпанію</div><div class="jx-about-logo"><img src="${jxLogo(false)}" alt="Cinema UA"></div><div class="jx-about-txt"><p>Cinema UA — українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щотижня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p>Зараз у виробництві — «Брудний Ангел», чорно-білий нуар-трилер режисера Вови Лерта.</p></div></section>`;
   html+=`<div class="jx-foot"><b>Cinema UA · Journal</b><span>Факти з відкритих джерел · посилання наприкінці кожної статті · © Cinema UA, Київ, ${_d.getFullYear()}</span></div></div>`;
   box.innerHTML=html; try{const n=box.querySelector('.jx-nav'); if(n)n.scrollLeft=0;}catch(e){}
 }
