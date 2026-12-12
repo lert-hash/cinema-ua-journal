@@ -1,8 +1,9 @@
 # Cinema UA Journal
 DirectoryIndex index.html
 RewriteEngine On
-RewriteCond %{HTTPS} off
-RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+# HTTPS redirect: enable once the certificate for journal.cinema.ua is installed
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 # /club -> club.html (used by index redirect)
 RewriteRule ^club/?$ /club.html [L]
 <IfModule mod_headers.c>
