@@ -2239,7 +2239,7 @@ function renderHome(){
     <div class="grad"></div>
     <div class="hc"><h2>${f.t}</h2>
       <div class="hmeta">${f.y} · ${f.g} · ${f.run} · реж. ${f.dir}</div>
-      <div class="hscores"><span>🎬 <b style="color:${bc.col}">${f.crit}%</b> критики</span><span>🍿 <b style="color:${ba.col}">${f.comm}%</b> спільнота</span></div>
+      <div class="hscores">${f.crit!=null?`<span>🎬 <b style="color:${bc.col}">${f.crit}%</b> критики</span>`:``}${f.comm!=null?`<span>🍿 <b style="color:${ba.col}">${f.comm}%</b> спільнота</span>`:``}</div>
       <div class="hbtns"><button class="b1" onclick="buyStart(${f.id})">🎟 Купити квиток</button><button class="b2" onclick="openFilm(${f.id})">Детальніше</button><button class="b2" onclick="openTrailer(${f.id})">▶ Трейлер</button></div>
     </div>
   </div>
@@ -2765,6 +2765,9 @@ function artMedia(a,big,contain){
   // Posters from Wikipedia are low-res and portrait; used raw as wide covers they look broken.
   // Treatment: heavily-blurred poster as a rich backdrop (hides low-res + bad crop) +,
   // where there's no overlaid text (contain=true), the sharp poster floated on top.
+  const _own=(a&&a.heroUrl)||''; // an article's own landscape photo (press still) always wins over a poster
+  if(_own && !a.heroTall && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(_own) && _own.indexOf('metahub')<0)
+    return `<img class="pf-land" src="${_own}" alt="" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('nocover')">`;
   if(a && a.imdb && typeof FILMIMG!=='undefined' && FILMIMG[a.imdb]){
     const bg=imgB(a.imdb), fg=imgP(a.imdb);
     return `<img class="pf-bg" src="${bg}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()">`
@@ -2896,7 +2899,7 @@ function renderCommunity(){
   } else {
     box.className='toplist';
     const q=FILMS.filter(f=>f.cvotes>=TOP_MIN).slice().sort((a,b)=>b.comm-a.comm);const held=FILMS.filter(f=>f.cvotes<TOP_MIN);
-    box.innerHTML=q.map((f,i)=>{const ti=trustIndex(f);return `<div class="toprow" onclick="openFilm(${f.id})"><div class="rank ${i<3?'top3':''}">${i+1}</div><div class="tposter">${pimg(f.id)}</div><div class="tinfo"><div class="tt">${f.t}</div><div class="tm">${f.y} · ${f.c} · ${f.g}</div></div><div class="tscore"><div class="p" style="color:${badge(f.comm).col}">${f.comm}%</div><div class="s">Критики ${f.crit}% · 🛡 ${ti}%</div></div></div>`}).join('')+(held.length?`<div style="color:var(--mut);font-size:12.5px;padding:10px 4px">Ще набирають підтверджені голоси (потрібно ${TOP_MIN}+): ${held.map(f=>f.t).join(', ')}</div>`:'');
+    box.innerHTML=q.map((f,i)=>{const ti=trustIndex(f);return `<div class="toprow" onclick="openFilm(${f.id})"><div class="rank ${i<3?'top3':''}">${i+1}</div><div class="tposter">${pimg(f.id)}</div><div class="tinfo"><div class="tt">${f.t}</div><div class="tm">${f.y} · ${f.c} · ${f.g}</div></div><div class="tscore"><div class="p" style="color:${badge(f.comm).col}">${f.comm}%</div><div class="s">Критики ${f.crit!=null?f.crit+"%":"—"} · 🛡 ${ti}%</div></div></div>`}).join('')+(held.length?`<div style="color:var(--mut);font-size:12.5px;padding:10px 4px">Ще набирають підтверджені голоси (потрібно ${TOP_MIN}+): ${held.map(f=>f.t).join(', ')}</div>`:'');
   }
 }
 /* ===== PLAYLISTS ===== */
@@ -3993,10 +3996,10 @@ cuMaybeOnboard();
   let deferred=null;
   const standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   function chip(){
-    if(document.getElementById('cuInstall')||standalone)return;
+    if(document.getElementById('cuInstall')||standalone)return; try{ if(sessionStorage.getItem('cuInstallSeen'))return; sessionStorage.setItem('cuInstallSeen','1'); }catch(e){} if(typeof view!=='undefined'&&view==='journal')return;
     const b=document.createElement('button'); b.id='cuInstall';
     b.textContent='⬇ Встановити застосунок';
-    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:var(--gold,#f6c000);color:#0b0a08;border:none;border-radius:999px;padding:11px 18px;font:800 13px Manrope,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer';
+    b.style.cssText='position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:var(--gold,#f6c000);color:#0b0a08;border:none;border-radius:999px;padding:11px 18px;font:800 13px Manrope,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer';
     b.onclick=async()=>{ b.remove(); if(!deferred)return; deferred.prompt(); try{await deferred.userChoice;}catch(e){} deferred=null; };
     document.body.appendChild(b);
     setTimeout(()=>{const el=document.getElementById('cuInstall'); if(el)el.style.opacity='0.0', el.remove();},15000);
