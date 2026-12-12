@@ -1234,6 +1234,11 @@
   body.jxonly .logo{cursor:pointer}
   body.jxonly #cuAuthBtn{margin-right:0}
   @media (max-width:760px){ body.jxonly main, body.jxonly .wrap{padding-bottom:0} }
+  .jx a.jxa{color:inherit;text-decoration:none}
+  .jx .jx-skel{display:grid;grid-template-columns:2fr 1fr;gap:28px;padding:30px 0}
+  .jx .jx-skel i{display:block;height:420px;background:linear-gradient(90deg,#f1eee8 0%,#f8f6f2 50%,#f1eee8 100%);background-size:200% 100%;animation:jxsk 1.2s linear infinite}
+  .jx .jx-skel i:nth-child(3){display:none}
+  @keyframes jxsk{to{background-position:-200% 0}}
   /* ===== Share bar + light Top-20 (12.12) ===== */
   .overlay.jxlight .jxshare{margin:34px 0 10px;padding:22px 0;border-top:1px solid #e6e2da;border-bottom:1px solid #e6e2da;text-align:center}
   .overlay.jxlight .jxsh-h{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#8a8a8a;margin-bottom:14px}
@@ -1710,7 +1715,7 @@ const INTERVIEWS=[
 ];
 // Demo placeholders from the prototype (fictional people, empty rubric) never go to the public journal
 for(let i=INTERVIEWS.length-1;i>=0;i--){ if(/Вигаданий персонаж/.test((INTERVIEWS[i].body||[]).join(' '))) INTERVIEWS.splice(i,1); }
-for(let i=ARTICLES.length-1;i>=0;i--){ if(/^Голоси тижня/.test(ARTICLES[i].title||'')) ARTICLES.splice(i,1); }
+for(let i=ARTICLES.length-1;i>=0;i--){ const _x=ARTICLES[i]; if(/^Голоси тижня/.test(_x.title||'') || (_x.id>=1&&_x.id<=12&&!_x.date)) ARTICLES.splice(i,1); }
 ARTICLES.push(...INTERVIEWS);
 const TOP20=[
  {r:1,t:"Хрещений батько",y:1972,d:"Френсіс Форд Коппола",imdb:"tt0068646",note:"Сімейна сага, що стала мірилом усього американського кіно."},
@@ -2892,7 +2897,11 @@ const JX_SECLABEL={'Ukrainian Cinema':'Українське кіно','Festivals
 const JX_ONLY=true; // the site runs as a standalone Journal for now
 if(JX_ONLY){ document.body.classList.add('jxonly'); try{ document.title='Cinema UA Journal — видання кінокомпанії Cinema UA'; const ab=document.getElementById('cuAuthBtn'); if(ab&&!document.querySelector('.jx-aboutlink')){ const l=document.createElement('a'); l.className='jx-aboutlink'; l.textContent='Про компанію'; l.onclick=()=>{ try{ if(document.getElementById('overlay')?.classList.contains('show')||getComputedStyle(document.getElementById('overlay')).display!=='none') closeModal(); }catch(e){}; go('journal'); setTimeout(()=>{const t=document.getElementById('jxAbout'); t&&t.scrollIntoView({behavior:'smooth'});},120); }; ab.parentNode.insertBefore(l,ab); } }catch(e){} try{ document.querySelector('header .logo').setAttribute('onclick',"go('journal')"); }catch(e){} }
 
-function jxShareUrl(a){ return location.origin+location.pathname+'?a='+a.id; }
+const JX_SEED_SLUGS={7001:'fincher-ai-cinema',7002:'thanksgiving-box-office-hunger-games-hexed',7003:'netflix-radford-studio-center',7004:'poff-tallinn-grand-prix-2026',7005:'mashyna-chasu-maidan',7006:'tekhnika-tyzhnia-sony-fx5'};
+function jxSlug(a){ return (a&&(a.slug||JX_SEED_SLUGS[a.id]))||''; }
+function jxHref(a){ const sl=jxSlug(a); return sl?('/a/'+sl+'/'):('/?a='+a.id); }
+function jxT(a){ return `<a class="jxa" href="${jxHref(a)}" onclick="event.preventDefault()">${a.title}</a>`; }
+function jxShareUrl(a){ return 'https://journal.cinema.ua'+jxHref(a); }
 function jxShareBar(a){
   const u=encodeURIComponent(jxShareUrl(a)), t=encodeURIComponent(a.title||'Cinema UA Journal');
   const L=(href,cls,label,ic)=>`<a class="jxsh ${cls}" href="${href}" target="_blank" rel="noopener" aria-label="${label}">${ic}<span>${label}</span></a>`;
@@ -2918,9 +2927,14 @@ function jxGo(s){ jxCur=s; renderJournal(); try{ document.getElementById('view-j
 function jxMedia(a,cls){ return `<div class="jx-img ${cls||''}">${artMedia(a,true,true)}</div>`; }
 function jxFmtDate(d){ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m)return d||''; const mn=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']; return `${+m[3]} ${mn[+m[2]-1]} ${m[1]}`; }
 function jxMeta(a){ return `<div class="jx-meta">${[jxFmtDate(a.date),a.body&&a.body.length?artReadMin(a)+' хв читання':'',artSaved(a.id)?'🔖 збережено':''].filter(Boolean).join(' · ')}</div>`; }
-function jxCard(a,big){ return `<div class="jx-card ${big?'first':''}" onclick="openArticle(${a.id})">${jxMedia(a,big?'wide':'')}<div class="jx-k">${jxLabel(jxSec(a))}</div>${big?`<h3>${a.title}</h3>`:`<h4>${a.title}</h4>`}<p>${a.ex||a.dek||''}</p>${jxMeta(a)}</div>`; }
+function jxCard(a,big){ return `<div class="jx-card ${big?'first':''}" onclick="openArticle(${a.id})">${jxMedia(a,big?'wide':'')}<div class="jx-k">${jxLabel(jxSec(a))}</div>${big?`<h3>${jxT(a)}</h3>`:`<h4>${jxT(a)}</h4>`}<p>${a.ex||a.dek||''}</p>${jxMeta(a)}</div>`; }
 function renderJournal(){
   const box=document.getElementById('view-journal'); box.classList.add('jx');
+  if(!window.cuArtReady && !window._jxWaitDone){
+    if(!window._jxWaitT){ window._jxWaitT=setTimeout(()=>{ window._jxWaitDone=true; try{renderJournal();}catch(e){} },4500); }
+    box.innerHTML='<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Український кіножурнал · щотижня</div><div class="jx-logo">CINEMA <i>UA</i> JOURNAL</div></div><div class="jx-skel"><i></i><i></i><i></i></div></div>';
+    return;
+  }
   try{ document.documentElement.style.setProperty('--jxlogo','url("'+jxLogo(false)+'")'); }catch(e){}
   const all=ARTICLES.filter(a=>a&&a.title&&a.body&&a.body.length).map(a=>({a,t:jxDate(a),db:a.id>=900000}));
   // newest first; DB articles carry a real publish date, seed articles are approximate
@@ -2940,8 +2954,8 @@ function renderJournal(){
   const lead=list[0]; const side=list.slice(1,6); const _rest=list.slice(6); const _land=_rest.filter(jxLandscape); const fresh=(_land.length>=3?_land:_rest).slice(0,_land.length>=3?Math.min(6,_land.length-_land.length%3||3):6);
   const persona=INTERVIEWS.find(a=>(a.imdb&&FILMIMG[a.imdb])||(a.heroUrl&&!/journal\//.test(a.heroUrl)))||null;
   let html=mast+`<div class="jx-wrap">`;
-  if(lead){ const pm=!jxLandscape(lead); html+=`<div class="jx-top"><div class="jx-lead ${pm?'pmode':''}" onclick="openArticle(${lead.id})">${jxMedia(lead,pm?'tall':'wide')}<div><div class="jx-k" style="margin-top:18px">Головне · ${jxLabel(jxSec(lead))}</div><h2>${lead.title}</h2><p class="dek">${lead.dek||lead.ex||''}</p>${jxMeta(lead)}</div></div>
-      <aside class="jx-side"><div class="jx-sidehead">Головне зараз</div>${side.map((a,i)=>`<div class="jx-li" onclick="openArticle(${a.id})"><span class="n">${i+1}</span><div><div class="jx-k">${jxLabel(jxSec(a))}</div><h4>${a.title}</h4></div>${jxMedia(a)}</div>`).join('')}</aside></div>`; }
+  if(lead){ const pm=!jxLandscape(lead); html+=`<div class="jx-top"><div class="jx-lead ${pm?'pmode':''}" onclick="openArticle(${lead.id})">${jxMedia(lead,pm?'tall':'wide')}<div><div class="jx-k" style="margin-top:18px">Головне · ${jxLabel(jxSec(lead))}</div><h2>${jxT(lead)}</h2><p class="dek">${lead.dek||lead.ex||''}</p>${jxMeta(lead)}</div></div>
+      <aside class="jx-side"><div class="jx-sidehead">Головне зараз</div>${side.map((a,i)=>`<div class="jx-li" onclick="openArticle(${a.id})"><span class="n">${i+1}</span><div><div class="jx-k">${jxLabel(jxSec(a))}</div><h4>${jxT(a)}</h4></div>${jxMedia(a)}</div>`).join('')}</aside></div>`; }
   if(persona){ html+=`<div class="jx-persona" onclick="openArticle(${persona.id})">${jxMedia(persona,'tall')}<div><div class="jx-k">Персона номера · ${persona.star||''}</div><blockquote>${(persona.quote||persona.title||'').replace(/^«|»$/g,'')}</blockquote><div class="who">${persona.star||''}</div><p class="ex">${persona.ex||''}</p><button class="jx-btn">Читати інтервʼю</button></div></div>`; }
   if(fresh.length){ html+=`<div class="jx-sh"><h3>Свіже в журналі</h3></div><div class="jx-grid3">${fresh.map(a=>jxCard(a)).join('')}</div>`; }
   html+=`<div class="jx-band" onclick="openTop20()"><div><div class="jx-k">Спецпроєкт · Канон Cinema UA</div><h3>Топ-20 фільмів планети</h3><p>Двадцять найкращих фільмів в історії: постери, режисери і короткий вердикт редакції.</p></div><div class="jx-img"><img class="pf-land" src="${imgP('tt0068646')}" alt="" loading="lazy" onerror="this.remove()"></div></div>`;
@@ -3220,7 +3234,7 @@ function watchStart(id){
 }
 let _ovHist=false;
 function _finishClose(){overlay.classList.remove('show','page');document.body.style.overflow='';overlay.onscroll=null;if(typeof modal!=='undefined'&&modal)modal.innerHTML='';if(window._cuRec){try{window._cuRec.stop();}catch(e){}}_ovHist=false;}
-function show(){const page=(mode==='film'||mode==='article'||mode==='top20');overlay.classList.toggle('jxlight',mode==='article'||mode==='top20');const already=overlay.classList.contains('show');overlay.classList.toggle('page',page);overlay.classList.add('show');document.body.style.overflow='hidden';overlay.scrollTop=0;const _u=(mode==='article'&&cur!=null)?(location.pathname+'?a='+cur):(mode==='top20'?location.pathname+'?a=top20':undefined);if(!already){try{history.pushState({cuOv:1},'',_u);}catch(e){}_ovHist=true;}else if(_u){try{history.replaceState({cuOv:1},'',_u);}catch(e){}}}
+function show(){const page=(mode==='film'||mode==='article'||mode==='top20');overlay.classList.toggle('jxlight',mode==='article'||mode==='top20');const already=overlay.classList.contains('show');overlay.classList.toggle('page',page);overlay.classList.add('show');document.body.style.overflow='hidden';overlay.scrollTop=0;const _u=(mode==='article'&&cur!=null)?(function(){const _a=ARTICLES.find(x=>x.id===cur);return _a?jxHref(_a):('/?a='+cur);})():(mode==='top20'?location.pathname+'?a=top20':undefined);if(!already){try{history.pushState({cuOv:1},'',_u);}catch(e){}_ovHist=true;}else if(_u){try{history.replaceState({cuOv:1},'',_u);}catch(e){}}}
 function closeModal(){if(_ovHist){_ovHist=false;try{history.back();}catch(e){_finishClose();}}else{_finishClose();}}
 window.addEventListener('popstate',function(){if(overlay.classList.contains('show'))_finishClose();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
@@ -3663,15 +3677,16 @@ cuMaybeOnboard();
   window.cuLoadArticles=async function(){ if(_artLoaded||!sb)return; _artLoaded=true;
     try{
       const {data,error}=await db().from('articles').select('id,slug,section,title,dek,excerpt,body,hero_url,credit,imdb,is_ai,published_at').eq('status','published').order('published_at',{ascending:false}).limit(300);
-      if(error||!data||!data.length){ if(error)_artLoaded=false; return; }
+      if(error||!data||!data.length){ if(error)_artLoaded=false; window.cuArtReady=true; try{ if(typeof view!=='undefined'&&view==='journal')renderJournal(); }catch(e){} return; }
       const fmt=d=>{try{return new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}};
       let added=0;
       for(const r of data){ const aid=900000+Number(r.id); if(_artIds.has(aid))continue; _artIds.add(aid);
         const body=Array.isArray(r.body)?r.body:(r.body?[String(r.body)]:[]);
-        ARTICLES.push({id:aid,sec:r.section||'Entertainment',ai:r.is_ai!==false,imdb:r.imdb||undefined,heroUrl:r.hero_url||undefined,credit:r.credit||undefined,title:r.title||'',ex:r.excerpt||'',dek:r.dek||'',body,date:fmt(r.published_at),feat:false});
+        ARTICLES.push({id:aid,slug:r.slug||undefined,sec:r.section||'Entertainment',ai:r.is_ai!==false,imdb:r.imdb||undefined,heroUrl:r.hero_url||undefined,credit:r.credit||undefined,title:r.title||'',ex:r.excerpt||'',dek:r.dek||'',body,date:fmt(r.published_at),feat:false});
         added++; }
-      if(added&&typeof view!=='undefined'&&view==='journal'&&typeof renderJournal==='function')renderJournal();
-    }catch(e){ _artLoaded=false; }
+      window.cuArtReady=true;
+      if(typeof view!=='undefined'&&view==='journal'&&typeof renderJournal==='function')renderJournal();
+    }catch(e){ _artLoaded=false; window.cuArtReady=true; try{ if(typeof view!=='undefined'&&view==='journal')renderJournal(); }catch(_){} }
   };
 
   // --- Auth UI ---
