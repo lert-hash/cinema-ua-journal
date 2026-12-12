@@ -1130,7 +1130,9 @@
   .jx .jx-img .artcover .ac-mark{display:none}
   .jx .jx-img .artcover .ac-strip{opacity:.25}
   .jx .jx-img .artcover .ac-k{color:#f6c000;font-size:10px;letter-spacing:.2em;margin-top:18px}
-  .jx .jx-img .artcover:after{content:'Cinema UA Journal';font-family:var(--serif);font-weight:900;font-size:clamp(18px,2vw,26px);line-height:1;color:#fff;opacity:.92;letter-spacing:-.01em}
+  .jx .jx-img .artcover{background:radial-gradient(ellipse at 30% 20%,#2a2418 0%,#0b0a08 70%) !important}
+  .jx .jx-img .artcover:after{content:'';display:block;width:62%;max-width:260px;aspect-ratio:208/24;background:var(--jxlogo) left center/contain no-repeat}
+  .jx .jx-img .artcover .ac-k{color:#f6c000;font-family:var(--serif);font-size:clamp(16px,1.6vw,22px);letter-spacing:0;text-transform:none;font-weight:700}
   .jx .jx-k{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
   .jx .jx-meta{font-family:var(--sans);font-size:12px;color:var(--mut2);letter-spacing:.02em}
   .jx h2,.jx h3,.jx h4{font-family:var(--serif);color:var(--ink);margin:0;font-weight:800;letter-spacing:-.01em}
@@ -2807,7 +2809,7 @@ function _artHash(s){let h=5381;for(let i=0;i<(s||'').length;i++)h=((h<<5)+h+s.c
 const ART_GRAD=[['#241f18','#0d0b09'],['#1b2230','#0b0d12'],['#2a1b21','#0f0a0c'],['#1d2a24','#0a0e0c'],['#2b2521','#0f0c0a'],['#21202c','#0b0a10'],['#2a231a','#100c08'],['#20262c','#0a0d0f']];
 function _artMark(sec){const s=(sec||'').toLowerCase();if(s.includes('ukrain')||s.includes('україн'))return '🇺🇦';if(s.includes('festiv')||s.includes('award'))return '🏆';if(s.includes('технолог')||s.includes('tech'))return '🎞';if(s.includes('industry')||s.includes('індустр'))return '📊';if(s.includes('рецензі')||s.includes('review'))return '⭐';if(s.includes('entertain'))return '🍿';if(s.includes('зірк')||s.includes('interv'))return '🎤';return '🎬';}
 function artCover(a,big){const g=ART_GRAD[_artHash((a.title||'')+(a.sec||''))%ART_GRAD.length];
-  return `<div class="artcover${big?' big':''}" style="background:linear-gradient(150deg,${g[0]} 0%,${g[1]} 100%)"><span class="ac-strip" aria-hidden="true"></span><span class="ac-mark" aria-hidden="true">${_artMark(a.sec)}</span><span class="ac-k">${a.sec||'Cinema UA'}</span></div>`;}
+  return `<div class="artcover${big?' big':''}" style="background:linear-gradient(150deg,${g[0]} 0%,${g[1]} 100%)"><span class="ac-strip" aria-hidden="true"></span><span class="ac-mark" aria-hidden="true">${_artMark(a.sec)}</span><span class="ac-k">${(typeof jxLabel==='function'&&a.sec)?jxLabel(jxSec(a)):(a.sec||'Cinema UA')}</span></div>`;}
 function artMedia(a,big,contain){
   // Posters from Wikipedia are low-res and portrait; used raw as wide covers they look broken.
   // Treatment: heavily-blurred poster as a rich backdrop (hides low-res + bad crop) +,
@@ -2875,6 +2877,7 @@ function jxMeta(a){ return `<div class="jx-meta">${[jxFmtDate(a.date),a.body&&a.
 function jxCard(a,big){ return `<div class="jx-card ${big?'first':''}" onclick="openArticle(${a.id})">${jxMedia(a,big?'wide':'')}<div class="jx-k">${jxLabel(jxSec(a))}</div>${big?`<h3>${a.title}</h3>`:`<h4>${a.title}</h4>`}<p>${a.ex||a.dek||''}</p>${jxMeta(a)}</div>`; }
 function renderJournal(){
   const box=document.getElementById('view-journal'); box.classList.add('jx');
+  try{ document.documentElement.style.setProperty('--jxlogo','url("'+jxLogo(false)+'")'); }catch(e){}
   const all=ARTICLES.filter(a=>a&&a.title&&a.body&&a.body.length).map(a=>({a,t:jxDate(a),db:a.id>=900000}));
   // newest first; DB articles carry a real publish date, seed articles are approximate
   all.sort((x,y)=>(y.t-x.t)||((y.a.issueCover?1:0)-(x.a.issueCover?1:0))||((y.a.feat?1:0)-(x.a.feat?1:0)));
