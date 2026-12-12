@@ -1,6 +1,9 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=$CPANEL_DEPLOY_PATH
-    - /bin/cp -R club.html index.html favicon.ico manifest.webmanifest sw.js film-desc.json film-images.json film-vectors.json films-extra.json people-images.json trailers.json $DEPLOYPATH
-    - /bin/cp -R icons journal snacks $DEPLOYPATH
+    - export DEPLOYPATH=/home/lertmina/journal.cinema.ua
+    - /bin/mkdir -p $DEPLOYPATH/icons $DEPLOYPATH/journal $DEPLOYPATH/snacks
+    - /bin/cp -f club.html index.html favicon.ico manifest.webmanifest sw.js film-desc.json film-images.json film-vectors.json films-extra.json people-images.json trailers.json .htaccess $DEPLOYPATH/
+    - /bin/cp -Rf icons/. $DEPLOYPATH/icons/
+    - /bin/cp -Rf journal/. $DEPLOYPATH/journal/
+    - /bin/cp -Rf snacks/. $DEPLOYPATH/snacks/
