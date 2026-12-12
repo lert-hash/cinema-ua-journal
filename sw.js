@@ -1,5 +1,5 @@
 /* Cinema UA Club — service worker: offline shell + Web Push */
-const BUILD = '1797092350'; /* bumped automatically at each deploy so the app detects updates */
+const BUILD = '1797093412'; /* bumped automatically at each deploy so the app detects updates */
 const CACHE = 'cuclub-' + BUILD;
 const SHELL = ['/club.html', '/manifest.webmanifest', '/icons/icon-192.png'];
 

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /club.html
+
+Sitemap: https://journal.cinema.ua/sitemap.xml
+Sitemap: https://journal.cinema.ua/news-sitemap.xml
