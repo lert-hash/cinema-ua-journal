@@ -1393,6 +1393,17 @@ p:has(> .t26p){overflow:hidden}
     .overlay .artback .ar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;color:#111;background:rgba(255,255,255,.62);border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 12px rgba(0,0,0,.10);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);pointer-events:none;transition:transform .12s}
     .overlay .artback:active .ar{transform:scale(.9);background:rgba(255,255,255,.88)}
   }
+
+  /* 14.12 desktop nav overflow: glass arrows + edge fades + wheel scroll */
+  .jx-ar{display:none}
+  @media (min-width:761px){
+    .jx-ar{position:sticky;z-index:7;flex:0 0 44px;align-self:stretch;display:flex;align-items:center;border:0;padding:0;margin:0;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;background:transparent}
+    .jx-ar.l{left:0;justify-content:flex-start;margin-right:-44px;background:linear-gradient(90deg,#fff 55%,rgba(255,255,255,0))}
+    .jx-ar.r{right:0;justify-content:flex-end;margin-left:-44px;background:linear-gradient(270deg,#fff 55%,rgba(255,255,255,0))}
+    .jx-ar i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 6px;border-radius:50%;font-style:normal;font-size:18px;line-height:1;color:#111;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.1);box-shadow:0 2px 10px rgba(0,0,0,.1);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
+    .jx-ar:hover i{background:#111;color:#fff}
+    .jx-nav.can-l .jx-ar.l,.jx-nav.can-r .jx-ar.r{opacity:1;pointer-events:auto}
+  }
 </style>
 </head>
 <body class="jxonly">
@@ -4236,6 +4247,21 @@ cuMaybeOnboard();
   window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferred=e; setTimeout(chip,2500); });
   window.addEventListener('appinstalled',()=>{ const el=document.getElementById('cuInstall'); if(el)el.remove(); deferred=null; });
 })();
+</script>
+
+<script>
+(function(){function setup(){var n=document.querySelector('.jx-nav');if(!n||n.dataset.ar)return;n.dataset.ar=1;
+var l=document.createElement('span'),r=document.createElement('span');l.setAttribute('role','button');r.setAttribute('role','button');l.className='jx-ar l';r.className='jx-ar r';l.setAttribute('aria-label','Прокрутити меню ліворуч');r.setAttribute('aria-label','Прокрутити меню праворуч');l.innerHTML='<i>‹</i>';r.innerHTML='<i>›</i>';
+n.insertBefore(l,n.querySelector('.jx-navin'));n.appendChild(r);
+function upd(){var m=n.scrollWidth-n.clientWidth;n.classList.toggle('can-l',n.scrollLeft>4);n.classList.toggle('can-r',n.scrollLeft<m-4)}
+function go(d){var a=n.scrollLeft,t=Math.max(0,Math.min(n.scrollWidth-n.clientWidth,a+d)),t0=performance.now();(function f(now){var k=Math.min(1,(now-t0)/320);k=1-Math.pow(1-k,3);n.scrollLeft=a+(t-a)*k;if(k<1)requestAnimationFrame(f)})(t0)}
+[[l,-1],[r,1]].forEach(function(p){p[0].addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();go(p[1]*n.clientWidth*0.6)});p[0].addEventListener('click',function(e){e.preventDefault();e.stopPropagation()})});
+n.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
+n.addEventListener('wheel',function(e){if(innerWidth<761)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&n.scrollWidth>n.clientWidth){n.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+var on=n.querySelector('button.on');if(on&&innerWidth>760){var x=on.offsetLeft-n.clientWidth/2+on.offsetWidth/2;if(x>0)n.scrollLeft=x}
+upd();setTimeout(upd,500)}
+if(document.readyState!=='loading')setup();else document.addEventListener('DOMContentLoaded',setup);
+new MutationObserver(function(){setup()}).observe(document.documentElement,{childList:true,subtree:true});})();
 </script>
 </body>
 </html>
