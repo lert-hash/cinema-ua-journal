@@ -331,7 +331,11 @@ def build_home(items):
     s = re.sub(r'<title>[^<]*</title>', lambda m: head, s, count=1)
     # crawlable headline list for robots without JS (visible link list in noscript)
     links = ''.join(f'<li><a href="/a/{x["slug"]}/">{esc(strip_tags(x["title"]))}</a></li>' for x in items if not x['thin'])
-    s = s.replace('<body>', '<body>\n<noscript><div style="max-width:900px;margin:30px auto;padding:0 20px;font-family:Georgia,serif"><h1>Cinema UA Journal</h1><ul>' + links + '</ul></div></noscript>', 1)
+    s = re.sub(r'<body[^>]*>', lambda m: m.group(0) + '\n<noscript><div style="max-width:900px;margin:30px auto;padding:0 20px;font-family:Georgia,serif"><h1>Cinema UA Journal</h1><ul>' + links + '</ul></div></noscript>', s, count=1)
+    # visible static archive of latest articles (crawlable without JS, useful for readers)
+    latest = [x for x in items if not x['thin']][:40]
+    arch = ''.join(f'<li><a href="/a/{x["slug"]}/">{esc(strip_tags(x["title"]))}</a></li>' for x in latest)
+    s = s.replace('</body>', '<nav class="cu-arch" aria-label="Останні статті журналу" style="max-width:1120px;margin:40px auto 30px;padding:0 20px;font-family:var(--sans,system-ui);font-size:14px;line-height:1.5"><h2 style="font-family:Georgia,serif;font-size:22px;margin:0 0 12px">Останні статті</h2><ul style="columns:2 320px;column-gap:32px;padding-left:18px;margin:0">' + arch + '</ul><p style="margin:14px 0 0"><a href="/afisha/">Афіша: що йде в кіно зараз →</a></p></nav>\n</body>', 1)
     # speed: ship published DB articles inside the page (no wait for Supabase on first paint)
     rows = [dict(r, is_ai=True) for r in fetch_db()][:300]
     inline = '<script>window.CU_DB_ROWS=' + json.dumps(rows, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
