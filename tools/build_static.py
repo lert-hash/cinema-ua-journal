@@ -14,7 +14,7 @@ SB_KEY = "sb_publishable_z5yFlyvPunoiyLUv7hmNEQ_lhAGcOo-"
 SITE_NAME = "Cinema UA Journal"
 HOME_TITLE = "Cinema UA Journal: новини кіно, що подивитися, рецензії та прем'єри"
 HOME_DESC = ("Український кіножурнал кінокомпанії Cinema UA: головні новини Голлівуду й українського кіно, "
-             "що подивитися в кіно і вдома, рецензії, фестивалі, нагороди та кінотехнології. Щотижня.")
+             "що подивитися в кіно і вдома, рецензії, фестивалі, нагороди та кінотехнології. Щодня.")
 
 SECMAP = {'Technology': 'Технології кіно', 'Interviews': 'Зірки', 'Інтервʼю': 'Зірки', "Інтерв'ю": 'Зірки'}
 SECLABEL = {'Ukrainian Cinema': 'Українське кіно', 'Festivals & Awards': 'Фестивалі та нагороди', 'Industry': 'Індустрія',
@@ -37,11 +37,16 @@ def norm(t):
     return re.sub(r'[^a-zа-яіїєґ0-9]+', '', (t or '').lower())
 
 
+_DB_CACHE = None
 def fetch_db():
+    global _DB_CACHE
+    if _DB_CACHE is not None:
+        return _DB_CACHE
     url = (SB_URL + "/rest/v1/articles?select=id,slug,section,title,dek,excerpt,body,hero_url,credit,imdb,published_at"
            "&status=eq.published&order=published_at.desc&limit=1000")
     req = urllib.request.Request(url, headers={'apikey': SB_KEY, 'Accept-Profile': 'cinema'})
-    return json.load(urllib.request.urlopen(req, timeout=60))
+    _DB_CACHE = json.load(urllib.request.urlopen(req, timeout=60))
+    return _DB_CACHE
 
 
 def fetch_seeds():
@@ -88,6 +93,28 @@ def abs_url(u):
     return SITE + '/' + u.lstrip('/')
 
 
+
+# ===== HERO LAW =====
+# A: every article hero is a landscape still (w/h >= 1.5, width >= 1200). Always look for this first.
+# B: only a poster exists -> compact "poster card" layout (blurred poster band + sharp poster), never a giant poster.
+# Every build prints which articles fell to B so a proper still can be found for them.
+def hero_law(it):
+    h = it.get('hero')
+    if h and not it.get('tall'):
+        lp = os.path.join(ROOT, h.lstrip('/')) if not h.startswith('http') else None
+        if lp and os.path.exists(lp):
+            try:
+                from PIL import Image
+                w, hh = Image.open(lp).size
+                if w / hh < 1.2:
+                    return 'B'  # portrait or square: a poster, not a still
+                return 'A' if (w / hh >= 1.5 and w >= 1200) else 'A-'  # landscape but small/4:3: rendered as A, flagged for a better still
+            except Exception:
+                return 'A'
+        return 'A'
+    return 'B' if (h or it.get('poster')) else 'NONE'
+
+
 def collect():
     films = json.load(open(os.path.join(ROOT, 'film-images.json'), encoding='utf-8'))
     items = []
@@ -107,6 +134,7 @@ def collect():
     for it in items:
         it['poster'] = films.get(it['imdb']) if it['imdb'] else None
         it['image'] = abs_url(it['hero']) or it['poster']
+        it['law'] = hero_law(it)
         it['url'] = f"{SITE}/a/{it['slug']}/"
         words = len(strip_tags(' '.join(it['body'])).split())
         it['rmin'] = max(1, round(words / 200))
@@ -121,12 +149,15 @@ CSS = """
 *{box-sizing:border-box}html,body{margin:0;background:#fff;color:var(--ink)}
 body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.top{background:#0b0a08;height:62px;display:flex;align-items:center}
+.top{display:none} /* 12.12: one logo only, the masthead */
+.mast{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}.fback{display:none}@media (max-width:760px){.fback{display:inline-flex;align-items:center;gap:8px;position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;height:52px;padding:0 22px 0 18px;border-radius:999px;background:rgba(20,20,20,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border:1px solid rgba(255,255,255,.14);color:#fff;font:700 16px var(--sans,system-ui);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.30)}}
+.mast .hm{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:20px;text-decoration:none;color:var(--ink)}
+.allbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;text-decoration:none}
 .top .in{max-width:1180px;margin:0 auto;width:100%;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
 .top img{height:22px;display:block}
 .top nav a{color:#f4efe4;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;opacity:.8;margin-left:18px}
 .top nav a:hover{opacity:1}
-.mast{text-align:center;padding:22px 16px 12px;border-bottom:1px solid var(--ink);max-width:1180px;margin:0 auto}
+.mast{text-align:center;padding:26px 16px 12px;border-bottom:1px solid var(--ink);max-width:1180px;margin:0 auto}
 .mast .eb{font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--ink2)}
 .mast a.lg{display:inline-block;font-family:var(--serif);font-weight:900;font-size:clamp(30px,6vw,54px);line-height:1;text-decoration:none;margin-top:8px}
 .mast a.lg i{font-style:normal;color:var(--gold)}
@@ -135,13 +166,21 @@ article{max-width:760px;margin:0 auto;padding:0 20px}
 .hero figure{margin:0;position:relative}
 .hero img{width:100%;display:block;max-height:640px;object-fit:cover}
 .hero.tall img{max-height:none;width:auto;max-width:100%;height:min(70vh,640px);margin:0 auto;object-fit:contain;background:#ece9e2}
-.hero figcaption{font-size:11px;color:var(--mut);margin-top:8px;text-align:right}
-.k{display:block;text-align:center;margin:30px 0 10px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);text-decoration:none}
+.hero.b .pb{position:relative;overflow:hidden;background:#16120f;height:clamp(230px,42vw,380px);display:flex;align-items:center;justify-content:center}.hero.b .bgb{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);max-height:none;object-fit:cover;filter:blur(28px) brightness(.45) saturate(1.2)}.hero.b .pc{position:relative;width:auto;height:86%;max-height:none;object-fit:contain;box-shadow:0 14px 36px rgba(0,0,0,.55);border-radius:3px}
+.hero figcaption{font-family:var(--sans,system-ui);font-size:10px;line-height:1.4;letter-spacing:.02em;color:#9a9a9a;margin-top:7px;text-align:right}.body p.srcs{font-family:var(--sans,system-ui);font-size:11px;line-height:1.55;letter-spacing:.02em;color:#9a9a9a;margin:30px 0 0;padding-top:12px;border-top:1px solid #eee;font-style:normal}.body p.srcs a{color:inherit}.body figure.inl{margin:30px 0 34px}.body figure.inl img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#ececec}.body figure.inl figcaption{margin-top:7px;text-align:right;font-family:var(--sans,system-ui);font-size:10px;line-height:1.4;letter-spacing:.02em;color:#9a9a9a}@media (max-width:640px){.body figure.inl{margin:24px -18px 28px}.body figure.inl figcaption{padding:0 18px;font-size:9.5px}}
+.k{display:block;text-align:center;margin:16px 0 0;padding:14px 0;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);text-decoration:none}
 h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,52px);line-height:1.06;text-align:center;margin:0 0 16px;letter-spacing:-.01em}
 .dek{font-family:var(--read);font-size:clamp(18px,2vw,22px);line-height:1.5;color:var(--ink2);text-align:center;margin:0 0 20px}
 .by{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .body{font-family:var(--read);font-size:19px;line-height:1.75;color:#222;margin-top:26px}
 .body p{margin:0 0 1.15em}
+.t26p{float:left;width:96px;height:auto;aspect-ratio:2/3;object-fit:cover;margin:4px 18px 10px 0;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+p:has(> .t26p){overflow:hidden}
+.t26h{display:block;font-family:'Playfair Display',Georgia,serif;font-size:1.45em;font-weight:900;line-height:1.2;margin:1.4em 0 .2em}
+.t26s{font-family:system-ui,-apple-system,sans-serif;font-size:.78em;letter-spacing:.02em;color:#8a7a5c}
+.t26w{font-family:system-ui,-apple-system,sans-serif;font-size:.85em;color:#b0302a}
+@media(max-width:560px){.t26p{width:76px;margin-right:12px}}
+
 .body p:first-child::first-letter{float:left;font-family:var(--serif);font-weight:900;font-size:4.3em;line-height:.82;padding:6px 10px 0 0;color:var(--ink)}
 .body a{color:var(--accent);text-decoration:none}.body a:hover{text-decoration:underline}
 .end{text-align:center;color:var(--accent);letter-spacing:.6em;margin:26px 0}
@@ -166,7 +205,8 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,52px);line-
 .about a{color:#f6c000}
 footer{max-width:1100px;margin:40px auto;padding:20px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}
 @media (max-width:760px){.grid{grid-template-columns:1fr 1fr}.about{grid-template-columns:1fr;margin:40px 20px 0}.top nav a.hide-m{display:none}.body{font-size:18px}}
-@media (max-width:460px){.grid{grid-template-columns:1fr}}
+@media (max-width:640px){.top{height:54px}.top img{height:19px}.mast{padding:10px 16px 8px}.mast .eb{display:none}.mast a.lg{font-size:24px;margin-top:0}.hero{padding:0;margin-top:0}.hero figcaption{padding:0 14px;font-size:9.5px}.hero.b .pb{height:240px}article{padding:0 18px}.k{text-align:left;margin:20px 0 8px}h1{text-align:left;font-size:29px;line-height:1.12;margin-bottom:12px}.dek{text-align:left;font-size:18px;line-height:1.5;margin-bottom:16px}.by{justify-content:flex-start;gap:10px;font-size:11px}.body{font-size:18px;line-height:1.7;margin-top:22px}.body p:first-child::first-letter{font-size:3.5em;padding:5px 8px 0 0}.share a,.share button{padding:11px 14px}.more{padding:0 18px}.more h2{font-size:24px}.card h3{font-size:16px}}
+@media (max-width:460px){.grid{grid-template-columns:1fr 1fr;gap:20px 14px}.card .s{font-size:10px;letter-spacing:.12em}}
 """
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -204,9 +244,18 @@ def article_page(it, items):
     hero = ''
     if img:
         cap = f"<figcaption>{esc(it['credit'])}</figcaption>" if it['credit'] else ''
-        tall = ' tall' if (it['tall'] or not it['hero']) else ''
-        hero = f'<div class="hero{tall}"><figure><img src="{esc(img)}" alt="{esc(title)}" fetchpriority="high">{cap}</figure></div>'
-    body = ''.join(f'<p>{p}</p>' for p in it['body'])
+        if it.get('law') in ('B', 'NONE'):
+            hero = (f'<div class="hero b"><figure><div class="pb"><img class="bgb" src="{esc(img)}" alt="" aria-hidden="true">'
+                    f'<img class="pc" src="{esc(img)}" alt="{esc(title)}" fetchpriority="high"></div>{cap}</figure></div>')
+        else:
+            hero = f'<div class="hero"><figure><img src="{esc(img)}" alt="{esc(title)}" fetchpriority="high">{cap}</figure></div>'
+    def _bp(p):
+        if re.match(r'^\s*<figure', str(p)):
+            return str(p)
+        if re.match(r'^\s*(<i>)?\s*Джерел[ао]\s*:', str(p)):
+            return '<p class="srcs">' + re.sub(r'</?i>', '', str(p)) + '</p>'
+        return f'<p>{p}</p>'
+    body = ''.join(_bp(p) for p in it['body'])
     more = [x for x in items if x is not it and not x['thin'] and x['image']][:6]
     cards = ''.join(
         f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(x["image"])}" alt="" loading="lazy">' if x['image'] else '') +
@@ -214,7 +263,7 @@ def article_page(it, items):
     date_h = uk_date(it['dt']) if it['dt'] else ''
     og_img = f'<meta property="og:image" content="{esc(img)}"><meta name="twitter:image" content="{esc(img)}">' if img else ''
     return f"""<!DOCTYPE html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)} | {SITE_NAME}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="{"noindex,follow" if it["thin"] else "index,follow,max-image-preview:large"}">
@@ -231,10 +280,10 @@ def article_page(it, items):
 </head><body>
 <header class="top"><div class="in"><a href="https://cinema.ua/" aria-label="Cinema UA"><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA" width="208" height="24"></a>
 <nav><a href="/" >Журнал</a><a class="hide-m" href="https://cinema.ua/">Про компанію</a></nav></div></header>
-<div class="mast"><div class="eb">Український кіножурнал · щотижня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
+<div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
 {hero}
 <article>
-<a class="k" href="/">{esc(sec_label(it['sec']))}</a>
+<a class="k" href="/?s={quote(it['sec'] or '')}">{esc(sec_label(it['sec']))}</a>
 <h1>{esc(title)}</h1>
 {f'<p class="dek">{esc(strip_tags(it["dek"]))}</p>' if it['dek'] else ''}
 <div class="by"><span>{SITE_NAME}</span>{f'<time datetime="{pub}">{date_h}</time>' if pub else ''}<span>{it['rmin']} хв читання</span></div>
@@ -249,8 +298,8 @@ def article_page(it, items):
 <button onclick="navigator.clipboard&&navigator.clipboard.writeText('{u}').then(()=>{{this.textContent='Скопійовано ✓'}})">🔗 Скопіювати посилання</button>
 </div></div>
 </article>
-<section class="more"><h2>Читайте також</h2><div class="grid">{cards}</div><p style="text-align:center;margin:30px 0 0"><a href="/" style="font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--accent);text-decoration:none">Усі матеріали журналу →</a></p></section>
-<section class="about"><div><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA"></div><div><p>Cinema UA: українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щотижня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p><a href="https://cinema.ua/">cinema.ua</a></p></div></section>
+<section class="more"><h2>Читайте також</h2><div class="grid">{cards}</div><p style="text-align:center;margin:30px 0 0"><a class="allbtn" href="/">Усі матеріали журналу →</a></p></section>
+<section class="about"><div><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA"></div><div><p>Cinema UA: українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щодня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p><a href="https://cinema.ua/">cinema.ua</a></p></div></section>
 <footer><b>Cinema UA · Journal</b><span>Факти з відкритих джерел · посилання наприкінці кожної статті · © Cinema UA, Київ, {datetime.date.today().year}</span></footer>
 </body></html>"""
 
@@ -274,6 +323,10 @@ def build_home(items):
     # crawlable headline list for robots without JS (visible link list in noscript)
     links = ''.join(f'<li><a href="/a/{x["slug"]}/">{esc(strip_tags(x["title"]))}</a></li>' for x in items if not x['thin'])
     s = s.replace('<body>', '<body>\n<noscript><div style="max-width:900px;margin:30px auto;padding:0 20px;font-family:Georgia,serif"><h1>Cinema UA Journal</h1><ul>' + links + '</ul></div></noscript>', 1)
+    # speed: ship published DB articles inside the page (no wait for Supabase on first paint)
+    rows = [dict(r, is_ai=True) for r in fetch_db()][:300]
+    inline = '<script>window.CU_DB_ROWS=' + json.dumps(rows, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
+    s = s.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', inline + '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', 1)
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(s)
 
 
@@ -304,7 +357,33 @@ def build_sitemaps(items):
     return len(recent)
 
 
+def build_assets():
+    # light poster map for journal mode: only films referenced by the journal
+    src = open(os.path.join(ROOT, 'club.html'), encoding='utf-8').read()
+    ids = set(re.findall(r'tt\d{7,8}', src)) | {r['imdb'] for r in fetch_db() if r.get('imdb')}
+    full = json.load(open(os.path.join(ROOT, 'film-images.json'), encoding='utf-8'))
+    lite = {k: v for k, v in full.items() if k in ids}
+    json.dump(lite, open(os.path.join(ROOT, 'journal', 'fi.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # medium card images (960px) next to every local press photo
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    import glob
+    for f in glob.glob(os.path.join(ROOT, 'journal', '**', '*.jpg'), recursive=True):
+        if f.endswith('.m.jpg'):
+            continue
+        m = f[:-4] + '.m.jpg'
+        if os.path.exists(m) and os.path.getmtime(m) >= os.path.getmtime(f):
+            continue
+        im = Image.open(f).convert('RGB')
+        if im.width > 960:
+            im = im.resize((960, round(im.height * 960 / im.width)), Image.LANCZOS)
+        im.save(m, 'JPEG', quality=74, optimize=True, progressive=True)
+
+
 def main():
+    build_assets()
     items = collect()
     adir = os.path.join(ROOT, 'a')
     os.makedirs(adir, exist_ok=True)
@@ -315,6 +394,9 @@ def main():
     build_home(items)
     n_news = build_sitemaps(items)
     print(f"articles: {len(items)}, news-sitemap: {n_news}")
+    fallen=[i for i in items if i.get('law')!='A' and not i['thin']]
+    print(f"HERO LAW: {len(fallen)} article(s) need a better still (A- = small/4:3 photo, B = poster layout):")
+    for i in fallen: print('   ', i['law'], i['slug'], i['hero'] or i['poster'])
 
 
 if __name__ == '__main__':

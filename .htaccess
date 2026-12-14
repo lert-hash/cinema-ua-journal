@@ -10,10 +10,13 @@ RewriteRule ^club/?$ /club.html [L]
     Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
   <FilesMatch "\.(jpg|jpeg|png|webp|svg|ico|woff2?)$">
-    Header set Cache-Control "public, max-age=604800"
+    Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
 AddType application/manifest+json .webmanifest
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/json application/javascript text/javascript image/svg+xml application/manifest+json
+</IfModule>

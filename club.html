@@ -435,9 +435,13 @@
   .artback{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:60;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 15px 0 12px;border-radius:100px;background:rgba(11,10,8,.6);backdrop-filter:blur(8px);border:1px solid rgba(244,239,228,.14);color:var(--txt);font-weight:700;font-size:13.5px;cursor:pointer}
   .artback:hover{color:var(--gold);border-color:var(--gold)}
   .artback .ar{font-size:17px;line-height:1}
+  .artback{min-height:44px;transition:width .2s,padding .2s}
+  .artback.mini{width:44px;padding:0;gap:0}
+  .artback.mini .lbl{display:none}
+  .artall{display:block;width:100%;min-height:48px;margin:26px 0 8px;border:1px solid #141414;border-radius:999px;background:#141414;color:#fff;font:800 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
   .artbyline{display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;margin:22px 0 6px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .artbyline .meta{color:var(--mut);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0;font-weight:700}
-  .artsave{flex:none;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line2);color:var(--txt2);font-weight:700;font-size:12px;padding:7px 14px;border-radius:100px;cursor:pointer;transition:.15s;font-family:inherit}
+  .artsave{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;background:transparent;border:1px solid var(--line2);color:var(--txt2);font-weight:700;font-size:12px;padding:7px 14px;border-radius:100px;cursor:pointer;transition:.15s;font-family:inherit}
   .artsave:hover{border-color:var(--gold);color:var(--gold)}
   .artsave.on{background:rgba(246,192,0,.12);border-color:var(--gold);color:var(--gold)}
   .artbody{font-family:var(--read);margin-top:26px}
@@ -1118,6 +1122,7 @@
   .jx .jx-nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0}
   .jx .jx-navin{display:flex;gap:2px;margin:0 auto;padding:0 20px;flex:0 0 auto}
   .jx .jx-nav::-webkit-scrollbar{display:none}
+  .jx .jx-burg,.jx .jx-cur{display:none}
   .jx .jx-nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:14px 11px 12px;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);cursor:pointer;white-space:nowrap}
   .jx .jx-nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
   .jx .jx-nav button:hover{color:var(--ink)}
@@ -1134,7 +1139,7 @@
   .jx .jx-img .artcover:after{content:'';display:block;width:62%;max-width:260px;aspect-ratio:208/24;background:var(--jxlogo) left center/contain no-repeat}
   .jx .jx-img .artcover .ac-k{color:#f6c000;font-family:var(--serif);font-size:clamp(16px,1.6vw,22px);letter-spacing:0;text-transform:none;font-weight:700}
   .jx .jx-k{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
-  .jx .jx-meta{font-family:var(--sans);font-size:12px;color:var(--mut2);letter-spacing:.02em}
+  .jx .jx-meta{font-family:var(--sans);font-size:12px;color:#6b6b6b;letter-spacing:.02em}
   .jx h2,.jx h3,.jx h4{font-family:var(--serif);color:var(--ink);margin:0;font-weight:800;letter-spacing:-.01em}
   .jx p{color:var(--ink2);font-family:var(--sans);line-height:1.55;margin:0}
   .jx [onclick]{cursor:pointer}
@@ -1232,7 +1237,8 @@
   body.jxonly .proto, body.jxonly #toast, body.jxonly nav.main, body.jxonly .gsearch, body.jxonly .burger, body.jxonly .citypick, body.jxonly .userchip, body.jxonly nav.tabbar, body.jxonly #cuInstall, body.jxonly .artfilm-card{display:none !important}
   body.jxonly header .bar{justify-content:space-between}
   body.jxonly .logo{cursor:pointer}
-  body.jxonly #cuAuthBtn{margin-right:0}
+  body.jxonly #cuAuthBtn{display:none!important}
+  body.jxonly > header{display:none!important} /* 12.12: one logo only, the journal masthead (the black CINEMA UA bar conflicted with it) */
   @media (max-width:760px){ body.jxonly main, body.jxonly .wrap{padding-bottom:0} }
   .jx a.jxa{color:inherit;text-decoration:none}
   .jx .jx-skel{display:grid;grid-template-columns:2fr 1fr;gap:28px;padding:30px 0}
@@ -1248,7 +1254,7 @@
   .overlay.jxlight .jxsh.fb b{background:#1877f2}.overlay.jxlight .jxsh.tg b{background:#229ed9}.overlay.jxlight .jxsh.wa b{background:#25d366}.overlay.jxlight .jxsh.vb b{background:#7360f2}.overlay.jxlight .jxsh.x b{background:#111}
   .overlay.jxlight .jxsh:hover{border-color:#111}
   .overlay.jxlight .jxsh.native{background:#111;color:#fff;border-color:#111}
-  @media (max-width:560px){ .overlay.jxlight .jxsh span{display:none} .overlay.jxlight .jxsh.native span,.overlay.jxlight .jxsh.copy span{display:inline} .overlay.jxlight .jxsh{padding:10px 12px} }
+  @media (max-width:560px){ .overlay.jxlight .jxsh span{display:none} .overlay.jxlight .jxsh.native span,.overlay.jxlight .jxsh.copy span{display:inline} .overlay.jxlight .jxsh{padding:10px 12px;min-width:48px;min-height:48px;justify-content:center} }
   .overlay.jxlight .t20strip{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:0;background:#111;max-width:1100px;margin:0 auto}
   .overlay.jxlight .t20strip img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
   .overlay.jxlight .t20strip img:nth-of-type(n+7){display:none}
@@ -1300,13 +1306,96 @@
   .jx .jx-lead.pmode .jx-k{margin-top:0 !important}
   .jx .jx-lead.pmode h2{font-size:clamp(28px,3.4vw,46px)}
   @media (max-width:640px){.jx .jx-lead.pmode{grid-template-columns:1fr}.jx .jx-lead.pmode .jx-img{aspect-ratio:3/4;width:72%;margin:0 auto}}
-  .overlay.jxlight .art .hero2:has(img.pf-fg){aspect-ratio:auto;height:clamp(360px,56vh,640px);background:#ece9e2 radial-gradient(ellipse at 50% 40%,#f7f5f0 0%,#e4e0d8 70%,#d9d4cb 100%)}
-  .overlay.jxlight .art .hero2 img.pf-bg.pf-bg{display:none}
-  .overlay.jxlight .art .hero2 img.pf-fg.pf-fg{max-height:90%;max-width:80%;box-shadow:0 18px 40px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06)}
+  /* HERO LAW, layout B: no landscape still -> compact poster band, never a giant poster on empty grey */ .overlay.jxlight .art .hero2:has(img.pf-fg){aspect-ratio:auto;height:clamp(230px,38vh,380px);background:#16120f;overflow:hidden}
+  .overlay.jxlight .art .hero2:has(img.pf-fg) img.pf-bg.pf-bg{display:block;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);filter:blur(28px) brightness(.45) saturate(1.2)}
+  .overlay.jxlight .art .hero2 img.pf-fg.pf-fg{max-height:86%;max-width:80%;box-shadow:0 14px 36px rgba(0,0,0,.55);border-radius:3px}
+  /* Mobile 10/10 (Dec 2026): compact masthead like Variety/THR, nav scroll hint, edge-to-edge article media */
+  @media (max-width:640px){
+    .jx .jx-mast{padding:12px 0 6px}
+    .jx .jx-eyebrow{display:none}
+    .jx .jx-logo{font-size:30px;line-height:1}
+    .jx .jx-dateline{gap:4px 12px;font-size:10.5px;letter-spacing:.1em;padding:6px 0 8px}
+    /* burger menu (12.12) */
+    .jx .jx-nav{overflow:visible;align-items:center;padding:0 16px;min-height:52px}
+    .jx .jx-burg{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;margin-left:-10px;padding:0 10px;background:none;border:0;cursor:pointer}
+    .jx .jx-burg span{display:block;width:22px;height:2px;background:var(--ink);border-radius:2px;transition:transform .2s,opacity .2s}
+    .jx .jx-nav.open .jx-burg span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .jx .jx-nav.open .jx-burg span:nth-child(2){opacity:0}
+    .jx .jx-nav.open .jx-burg span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .jx .jx-cur{display:block;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);cursor:pointer;padding:14px 0}
+    .jx .jx-navin{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:4px 16px 12px;background:#fff;border-bottom:1px solid var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+    .jx .jx-nav.open .jx-navin{display:flex}
+    .jx .jx-navin button{text-align:left;padding:15px 2px;border-bottom:1px solid var(--rule);font-size:13px;letter-spacing:.12em}
+    .jx .jx-navin button:last-child{border-bottom:0}
+    .jx .jx-navin button.on{color:var(--accent);border-bottom-color:var(--rule)}
+    .overlay.jxlight .art .hero2{max-height:none}
+    .overlay.jxlight .art .hero2 .credit{font-size:11px;right:6px;bottom:6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 7px;background:rgba(255,255,255,.72)}
+    .overlay.jxlight .art .kicker,.overlay.jxlight .art h1,.overlay.jxlight .art .dek{text-align:left}
+    .overlay.jxlight .art h1{font-size:30px;line-height:1.1}
+  }
 
+.t26p{float:left;width:96px;height:auto;aspect-ratio:2/3;object-fit:cover;margin:4px 18px 10px 0;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+p:has(> .t26p){overflow:hidden}
+.t26h{display:block;font-family:'Playfair Display',Georgia,serif;font-size:1.45em;font-weight:900;line-height:1.2;margin:1.4em 0 .2em}
+.t26s{font-family:system-ui,-apple-system,sans-serif;font-size:.78em;letter-spacing:.02em;color:#8a7a5c}
+.t26w{font-family:system-ui,-apple-system,sans-serif;font-size:.85em;color:#b0302a}
+@media(max-width:560px){.t26p{width:76px;margin-right:12px}}
+
+  /* micro-print: photo credit under the photo, sources line */
+  .art .artcap{max-width:1100px;margin:7px auto 0;padding:0 16px;text-align:right;font-family:var(--sans);font-size:10px;line-height:1.4;letter-spacing:.02em;color:rgba(244,239,228,.42)}
+  .overlay.jxlight .art .artcap{color:#9a9a9a}
+  .artbody p.srcs,.overlay.jxlight .artbody p.srcs{font-family:var(--sans);font-size:11px;line-height:1.55;letter-spacing:.02em;color:#9a9a9a;margin:30px 0 0;padding-top:12px;border-top:1px solid rgba(128,128,128,.18);font-style:normal}
+  .artbody p.srcs a,.overlay.jxlight .artbody p.srcs a{color:inherit;text-decoration:underline;text-decoration-color:rgba(128,128,128,.35);text-underline-offset:2px}
+  @media (max-width:640px){.art .artcap{font-size:9.5px;padding:0 14px;margin-top:6px}}
+
+  /* full-page article: nothing from the page behind may show under the iOS status bar */
+  html.ovpage,html.ovpage body{overflow:hidden;overscroll-behavior:none}
+  html.ovpage body>*:not(#overlay){visibility:hidden}
+  html.ovpage body>header::before{visibility:hidden}
+  html.ovlight,html.ovlight body{background:#fff}
+  .overlay.page.jxlight .art .hero2{margin-top:0}
+
+  /* inline stills inside article body */
+  .artbody figure.inl{margin:30px 0 34px;padding:0}
+  .artbody figure.inl img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#ececec;border-radius:2px}
+  .artbody figure.inl figcaption{margin-top:7px;text-align:right;font-family:var(--sans);font-size:10px;line-height:1.4;letter-spacing:.02em;color:#9a9a9a}
+  @media (max-width:640px){.artbody figure.inl{margin:24px -18px 28px}.artbody figure.inl img{border-radius:0}.artbody figure.inl figcaption{padding:0 18px;font-size:9.5px}}
+
+  /* 12.12: on phones the Back button lives at the bottom, in the thumb zone, always visible */
+  @media (max-width:760px){
+    .overlay .artback,.overlay.jxlight .artback{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;height:52px;min-height:52px;width:auto;padding:0 22px 0 18px;gap:8px;border:0;border-radius:999px;background:#141414!important;color:#fff!important;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.30);backdrop-filter:none;z-index:90}
+    .overlay .artback.mini{width:auto;padding:0 22px 0 18px;gap:8px}
+    .overlay .artback.mini .lbl,.overlay .artback .lbl{display:inline}
+    .overlay .artback .ar{font-size:20px}
+    .overlay .art{padding-bottom:90px}
+  }
+
+  /* 12.12 Liquid Glass: the status-bar zone is always painted, sticky bars are frosted glass */
+  body.jxonly::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:70;pointer-events:none;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+  .jx .jx-nav{top:env(safe-area-inset-top,0px);background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+  .overlay.page::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:95;pointer-events:none;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+  .overlay.page:not(.jxlight)::before{background:rgba(11,10,8,.72)}
+  .artprog{top:env(safe-area-inset-top,0px)}
+  @media (max-width:760px){
+    .overlay .artback,.overlay.jxlight .artback{background:rgba(20,20,20,.86)!important;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border:1px solid rgba(255,255,255,.14)}
+  }
+
+  /* 12.12b: no dark bottom pill. Back = small Liquid Glass circle at top + browser/swipe back */
+  @media (max-width:760px){
+    .overlay .artback,.overlay.jxlight .artback,.overlay .artback.mini{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;left:12px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;gap:0!important;justify-content:center;border-radius:50%!important;background:rgba(255,255,255,.62)!important;color:#111!important;border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 2px 12px rgba(0,0,0,.10)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px)!important}
+    .overlay .artback .lbl,.overlay .artback.mini .lbl{display:none!important}
+    .overlay .artback .ar{font-size:22px}
+    .overlay .art{padding-bottom:24px!important}
+  }
+
+  @media (max-width:760px){
+    .overlay .artback,.overlay.jxlight .artback,.overlay .artback.mini{top:calc(env(safe-area-inset-top,0px) + 2px)!important;left:2px!important;width:64px!important;height:64px!important;min-height:64px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:120!important;transition:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex!important;align-items:center;justify-content:center}
+    .overlay .artback .ar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;color:#111;background:rgba(255,255,255,.62);border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 12px rgba(0,0,0,.10);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);pointer-events:none;transition:transform .12s}
+    .overlay .artback:active .ar{transform:scale(.9);background:rgba(255,255,255,.88)}
+  }
 </style>
 </head>
-<body>
+<body class="jxonly">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-bm" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
@@ -1419,7 +1508,7 @@ const FILMIMG=BASE_IMG; /* seeded with base posters; extended lazily from film-i
 window.FILMIMG=FILMIMG;
 const DESC={}; /* imdb -> Ukrainian synopsis, lazily loaded from film-desc.json */
 function filmDesc(f){ if(!f)return ''; if(f.d)return f.d; const im=IMDB[f.id]; return (im&&DESC[im])||''; }
-async function loadDescriptions(){ try{ const r=await fetch('film-desc.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); let n=0; for(const k in m){ if(!DESC[k]){DESC[k]=m[k];n++;} } if(n&&typeof mode!=='undefined'&&mode==='film'&&overlay.classList.contains('show')&&typeof cur!=='undefined'&&cur){ try{drawFilm();}catch(e){} } }catch(e){} }
+async function loadDescriptions(){ try{ const r=await fetch('/film-desc.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); let n=0; for(const k in m){ if(!DESC[k]){DESC[k]=m[k];n++;} } if(n&&typeof mode!=='undefined'&&mode==='film'&&overlay.classList.contains('show')&&typeof cur!=='undefined'&&cur){ try{drawFilm();}catch(e){} } }catch(e){} }
 const WDPOSTER=FILMIMG; /* back-compat alias */
 function imgThumb(u,w){ /* Commons files support server thumbnails; fair-use language-wiki files do NOT (400) — serve those at original size */
   try{ if(!u||u.indexOf('upload.wikimedia.org')<0||u.indexOf('/thumb/')>=0)return u;
@@ -1432,10 +1521,10 @@ function imgP(im){ const u=im&&FILMIMG[im]; return u?imgThumb(u,360):''; }
 function imgB(im){ const u=im&&FILMIMG[im]; return u?imgThumb(u,700):''; } /* wide use: poster as backdrop */
 function poster(id){const im=IMDB[id];return im?imgP(im):'';}
 function backdrop(id){const im=IMDB[id];return im?imgB(im):'';}
-async function loadFilmImages(){ try{ const r=await fetch('film-images.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); let n=0; for(const k in m){ if(!FILMIMG[k]){FILMIMG[k]=m[k];n++;} } if(n&&typeof view!=='undefined'){ try{ if(view==='home')renderHome(); else if(view==='afisha')renderAfisha(); else if(view==='journal')renderJournal(); else if(view==='search'&&typeof applySearch==='function')applySearch(); }catch(e){} } }catch(e){} }
+async function loadFilmImages(){ try{ const r=await fetch(window.CU_FI_URL||'/film-images.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); let n=0; for(const k in m){ if(!FILMIMG[k]){FILMIMG[k]=m[k];n++;} } if(n&&typeof view!=='undefined'){ try{ if(view==='home')renderHome(); else if(view==='afisha')renderAfisha(); else if(view==='journal')renderJournal(); else if(view==='search'&&typeof applySearch==='function')applySearch(); }catch(e){} } }catch(e){} }
 const PEOPLEIMG={}; window.PEOPLEIMG=PEOPLEIMG; let _peopleLoaded=false;
 function personImg(n){ const u=n&&PEOPLEIMG[n]; return u?imgThumb(u,320):''; }
-async function loadPeopleImages(){ if(_peopleLoaded)return; _peopleLoaded=true; try{ const r=await fetch('people-images.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); for(const k in m)PEOPLEIMG[k]=m[k]; if(typeof mode!=='undefined'&&mode==='person'&&typeof drawPerson==='function')drawPerson(); }catch(e){} }
+async function loadPeopleImages(){ if(_peopleLoaded)return; _peopleLoaded=true; try{ const r=await fetch('/people-images.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); for(const k in m)PEOPLEIMG[k]=m[k]; if(typeof mode!=='undefined'&&mode==='person'&&typeof drawPerson==='function')drawPerson(); }catch(e){} }
 function pimg(id){const u=poster(id);return u?`<img class="pimg" src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}
 
 let tsC=1;
@@ -1512,7 +1601,7 @@ let FORUM=[
 let ftNext=100, plView=null, ftView=null;
 const YT={1:"Way9Dexny3w",2:"bK6ldnjE3Y0",3:"vQxGQivBgWw",4:"RlbR5N6veqw",5:"PCADOt1uab4",6:"0pdqf4P9MB8",11:"Mj9IA9tTfio",12:"PLl99DlL6b4",13:"s7EdQ4FqbhY",14:"isOGD_7hNIY",15:"zSWdZVtXT7E",16:"V_YKvL03w_U",17:"RuyHIkXdYf8",18:"EXeTwQWrcwY",20:"znmZoVkCjpI",21:"2-_-1nJf8Vg",22:"bpXfcTF6iVk",23:"X8kYDQan8bw",24:"tAaBkFChaRg",25:"0n_HQwQU8ls",26:"UaVTIH8mujA",27:"Df1xkYYbYrY",28:"fDUFP7EeXLE",29:"QY6Qt0ZUeVQ",30:"n3_iLOp6IhM",31:"wxN1T1uxQ2g",32:"xRjvmVaFHkk",33:"w-gJZ2db4TI"};
 const TRAILERS={}; window.TRAILERS=TRAILERS; /* розширений набір трейлерів (укр→англ), вантажиться ліниво з trailers.json */
-async function loadTrailers(){ try{ const r=await fetch('trailers.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); for(const k in m){ if(!YT[k]&&!TRAILERS[k])TRAILERS[k]=m[k]; } }catch(e){} }
+async function loadTrailers(){ try{ const r=await fetch('/trailers.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); for(const k in m){ if(!YT[k]&&!TRAILERS[k])TRAILERS[k]=m[k]; } }catch(e){} }
 function ytFor(id){ return YT[id]||TRAILERS[id]||''; }
 let watchlist=new Set([15,14]), watched=new Set([11]);
 const ANONS=[
@@ -1524,7 +1613,7 @@ const ANONS=[
 const ARTICLES=[
  /* ===== Cinema UA Journal · Випуск №1 (23-29 листопада 2026) ===== */
  {id:7001,issue:1,issueCover:true,sec:"Технології кіно",ai:true,date:"25 листопада 2026",heroTall:true,
-  heroUrl:"journal/issue1/fincher.jpg",
+  heroUrl:"/journal/issue1/fincher.jpg",
   credit:"Фото: Девід Фінчер на Лондонському кінофестивалі BFI, 2023. Raph_PH / Wikimedia Commons, CC BY 2.0",
   title:"Девід Фінчер пояснив, яким бачить кіно зі штучним інтелектом",
   ex:"Після закидів глядачів щодо ШІ в його новому фільмі режисер розповів, навіщо йому нейромережі і чому акторам доведеться робити менше дублів.",
@@ -1536,7 +1625,7 @@ const ARTICLES=[
    "Цікаво, що Фінчер не пропонує прибрати з кіно ні акторів, ні декорації, ні ремісників. Він хоче віддати машині те, що зараз з'їдає години на майданчику: повтори, технічні помилки, дрібні правки. Чи погодяться з такою логікою актори та профспілки, стане однією з головних розмов найближчого кінематографічного року. А сам «Кліфф Бут» тим часом уже вийшов у кінотеатри США і за п'ять днів Дня подяки зібрав 4,15 млн доларів.",
    "Джерела: <a href='https://www.thewrap.com/culture-lifestyle/culture/david-fincher-ai-filmmaking-cliff-booth/' target='_blank' rel='noopener'>TheWrap</a>, <a href='https://deadline.com/2026/11/box-office-hunger-games-hexed-focker-in-law-thanksgiving-1237233281/' target='_blank' rel='noopener'>Deadline</a>."
   ]},
- {id:7002,issue:1,sec:"Entertainment",ai:true,date:"28 листопада 2026",heroUrl:"journal/press/hunger-games-sunrise-lionsgate.jpg",
+ {id:7002,issue:1,sec:"Entertainment",ai:true,date:"28 листопада 2026",heroUrl:"/journal/press/hunger-games-sunrise-lionsgate.jpg",
   credit:"Кадр з фільму «The Hunger Games: Sunrise on the Reaping»: Murray Close / Lionsgate, пресматеріали",
   title:"«Голодні ігри» виграли День подяки, а новий мультфільм Disney провалився",
   ex:"Американський прокат святкових вихідних: впевнена перемога франшизи, комедія з Беном Стіллером і Аріаною Ґранде на другому місці, дорогий провал «Hexed».",
@@ -1549,7 +1638,7 @@ const ARTICLES=[
    "Джерело: <a href='https://deadline.com/2026/11/box-office-hunger-games-hexed-focker-in-law-thanksgiving-1237233281/' target='_blank' rel='noopener'>Deadline</a>."
   ]},
  {id:7003,issue:1,sec:"Industry",ai:true,date:"24 листопада 2026",
-  heroUrl:"journal/issue1/radford.jpg",
+  heroUrl:"/journal/issue1/radford.jpg",
   credit:"Фото: павільйон №2 студії, тоді ще CBS Studio Center. Cbl62 / Wikimedia Commons, CC BY-SA 3.0",
   title:"Netflix купив студію, де знімали «Сайнфелда», майже вп'ятеро дешевше, ніж вона коштувала",
   ex:"Radford Studio Center у Лос-Анджелесі перейшов до стримінгу за 380 млн доларів. П'ять років тому за нього заплатили 1,85 млрд.",
@@ -1561,7 +1650,7 @@ const ARTICLES=[
    "Джерела: <a href='https://www.bloomberg.com/news/articles/2026-11-24/netflix-buys-seinfeld-la-studio-lot-after-goldman-forecloses' target='_blank' rel='noopener'>Bloomberg</a>, <a href='https://lamag.com/hollywood/netflix-buys-radford-studios-for-380-million/' target='_blank' rel='noopener'>LA Magazine</a>."
   ]},
  {id:7004,issue:1,sec:"Festivals & Awards",ai:true,date:"20 листопада 2026",
-  heroUrl:"journal/issue1/poff.jpg",
+  heroUrl:"/journal/issue1/poff.jpg",
   credit:"Фото: світлова скульптура PÖFF у парку Таммсааре, Таллінн. Freudianflip / Wikimedia Commons, CC0",
   title:"Таллінн вручив Гран-прі, а разом з Одесою заснував премію з переплавленої зброї",
   ex:"Підсумки 30-го фестивалю «Темні ночі»: перемога «On Top of the Cliff», нова нагорода Free World Award і €20 000 для українського проєкту.",
@@ -1573,7 +1662,7 @@ const ARTICLES=[
    "Джерела: <a href='https://variety.com/2026/film/global/tallinn-black-nights-fest-awards-on-top-of-the-cliff-1236954570/' target='_blank' rel='noopener'>Variety</a>, <a href='https://filmneweurope.com/festivals/item/128581-poeff-and-odesa-announce-first-free-world-award-winner' target='_blank' rel='noopener'>FilmNewEurope</a>."
   ]},
  {id:7005,issue:1,sec:"Ukrainian Cinema",ai:true,date:"19 листопада 2026",
-  heroUrl:"journal/issue1/maidan.jpg",
+  heroUrl:"/journal/issue1/maidan.jpg",
   credit:"Фото: Майдан у ніч на 31 грудня 2013 року (ілюстративне, не кадр із фільму). teteria sonnna / Wikimedia Commons, CC BY 2.0",
   title:"«Машина часу Майдан»: грудень 2013-го очима солдата з 2023-го",
   ex:"У прокаті документальний фільм «Вавилону'13» і Суспільного про Революцію Гідності, побудований на архівних кадрах від першої особи.",
@@ -1585,7 +1674,7 @@ const ARTICLES=[
    "Джерело: <a href='https://suspilne.media/culture/1438981-masina-casu-majdan-film-pro-revoluciu-gidnosti-vijde-v-kinoteatrah-u-listopadi/' target='_blank' rel='noopener'>Суспільне Культура</a>."
   ]},
  {id:7006,issue:1,sec:"Технології кіно",ai:true,date:"24-26 листопада 2026",
-  heroUrl:"journal/issue1/sony-fx.jpg",
+  heroUrl:"/journal/issue1/sony-fx.jpg",
   credit:"Ілюстрація: камера лінійки Sony Cinema Line (на фото FX3). Henry Söderlund / Wikimedia Commons, CC BY 2.0",
   title:"Техніка тижня: Sony FX5 схвалили для Netflix, Fujifilm здешевила IMAX-камеру",
   ex:"Три новини для операторів: нова камера в списку Netflix, IMAX-сертифікована GFX ETERNA 55 дешевша за 10 тисяч доларів і кінець епохи DJI Inspire 2.",
@@ -1596,7 +1685,7 @@ const ARTICLES=[
    "А для операторів аерозйомки закінчується ціла епоха: DJI припиняє сервіс і підтримку дрона Inspire 2 з 1 грудня 2026 року. Ця модель роками була робочою конячкою професійної аерозйомки в кіно й рекламі.",
    "Джерело: <a href='https://ymcinema.com/' target='_blank' rel='noopener'>Y.M.Cinema Magazine</a>."
   ]},
- {id:20,sec:"Entertainment",feat:true,ai:true,imdb:"tt3235888",date:"16 серпня 2026",credit:"Ілюстративне фото: «Воно йде за тобою» — попередній фільм режисера Девіда Роберта Мітчелла",
+ {id:20,sec:"Entertainment",feat:true,ai:true,imdb:"tt3235888",heroUrl:"/journal/press/oak-street-wb.jpg",date:"16 серпня 2026",credit:"Юен Макґреґор, Енн Гетевей, Мейзі Стелла і Крістіан Конвері в «The End of Oak Street». Фото: Warner Bros. Pictures, пресматеріали",
   title:"«На краю Оук-стріт»: режисер «Воно йде за тобою» відправляє Юена Макґреґора й Енн Гетевей до динозаврів",
   ex:"Артхаусний автор Девід Роберт Мітчелл під крилом Дж. Дж. Абрамса знімає сімейний блокбастер.",
   dek:"Автор камерних страхів отримує голлівудський масштаб — і це, здається, найдивніший мейнстрім року.",
@@ -1605,7 +1694,7 @@ const ARTICLES=[
    "У центрі — подружжя Платтів: Юен Макґреґор і Енн Гетевей грають батьків, яким доведеться рятувати дітей (Мейзі Стелла і Крістіан Конвері) від птеродактилів, алозаврів і велетенських змій. Формально це сімейна пригода, але за камерою — Майкл Джулакіс, постійний оператор Мітчелла, і саме він натякає, що під атракціоном ховається щось тривожніше за просто «динозаври напали».",
    "Найцікавіше тут — не хижаки, а сам експеримент: що станеться, коли автор камерних страхів отримує голлівудський масштаб. «На краю Оук-стріт» уже у світовому прокаті — і це той випадок, коли на великий екран варто йти хоча б заради питання «як він це зробив»."
   ]},
- {id:21,sec:"Entertainment",ai:true,imdb:"tt15239678",filmId:1,date:"серпень 2026",credit:"Фото: Warner Bros. / Legendary (кадр із фільму)",
+ {id:21,sec:"Entertainment",ai:true,imdb:"tt15239678",filmId:1,date:"серпень 2026",heroUrl:"/journal/press/bd/tt15239678.jpg",credit:"Кадр з фільму «Дюна: Частина друга». Пресматеріали правовласника, через TMDB",
   title:"Чому «Дюна: Частина друга» досі виглядає як еталон сучасного блокбастера",
   ex:"Через час після прокату епос Вільньова не втрачає масштабу — і задає планку решті студій.",
   dek:"Поки студії женуться за мультивсесвітами, Вільньов нагадав, що масштаб — це не кількість, а відчуття.",
@@ -1614,7 +1703,7 @@ const ARTICLES=[
    "Тімоті Шаламе, Зендея і Ребекка Ферґюсон грають на стриманості, а не на надриві, і саме тому фінальні рішення героїв б'ють так сильно. Оператор Ґреґ Фрейзер знімає піщані простори так, що IMAX перестає бути маркетингом і стає єдино правильним способом це побачити.",
    "На тлі студійного конвеєра «Дюна 2» доводить просту річ: глядач готовий платити за кіно, яке поважає його час і уяву. Для індустрії це найкращий аргумент, що велике авторське кіно в залах живе."
   ]},
- {id:40,sec:"Рецензії",ai:true,imdb:"tt15398776",date:"серпень 2026",credit:"Фото: Universal Pictures — пресс-кіт (редакційне використання)",
+ {id:40,sec:"Рецензії",ai:true,imdb:"tt15398776",date:"серпень 2026",heroUrl:"/journal/press/bd/tt15398776.jpg",credit:"Кадр з фільму «Оппенгеймер». Пресматеріали правовласника, через TMDB",
   title:"«Оппенгеймер»: три години, що тримають за горло",
   ex:"Крістофер Нолан зняв не байопік, а суд над людиною, яка дала світові вогонь.",
   dek:"Найкраще, що є в «Оппенгеймері», — не вибух, а тиша перед ним і провина після.",
@@ -1623,7 +1712,7 @@ const ARTICLES=[
    "Навколо — Емілі Блант, Метт Деймон і Роберт Дауні-молодший, чий Льюїс Штраус перетворює третій акт на холодну апаратну помсту. Нолан монтує час нелінійно, кольором і чорно-білим розділяючи «як це бачив він» і «як це бачили інші», і саме монтаж, а не спецефекти, тримає напругу три години.",
    "«Оппенгеймер» працює тому, що відмовляється від легких відповідей. Це кіно про те, що геніальність не звільняє від відповідальності — і що найгучніший вибух в історії залишив по собі передусім тишу."
   ]},
- {id:41,sec:"Рецензії",ai:true,imdb:"tt14230458",date:"серпень 2026",credit:"Фото: Searchlight Pictures — кадр із фільму",
+ {id:41,sec:"Рецензії",ai:true,imdb:"tt14230458",date:"серпень 2026",heroUrl:"/journal/press/bd/tt14230458.jpg",credit:"Кадр з фільму «Бідолашні створіння». Пресматеріали правовласника, через TMDB",
   title:"«Бідолашні створіння»: народження жінки з чистого аркуша",
   ex:"Йоргос Лантімос і Емма Стоун зняли найдивнішу феміністичну казку десятиліття.",
   dek:"Емма Стоун грає людину, яка вчиться бути вільною раніше, ніж їй пояснили, що це заборонено.",
@@ -1632,7 +1721,7 @@ const ARTICLES=[
    "Йоргос Лантімос знімає вікторіанський світ як барвистий акваріум — риб'яче око, кислотні кольори, декорації, що навмисно виглядають штучними. Марк Раффало комічно жалюгідний у ролі чоловіка, який думав, що володіє Беллою, а Віллем Дефо ховає ніжність під шрамами свого доктора Франкенштейна.",
    "Це кіно про те, що свобода лякає передусім тих, хто хоче її контролювати. «Бідолашні створіння» смішні, непристойні й напрочуд ніжні — рідкісний випадок, коли авторська дивина працює на емоцію, а не проти неї."
   ]},
- {id:42,sec:"Рецензії",ai:true,imdb:"tt28607951",date:"серпень 2026",credit:"Фото: NEON — пресс-матеріали (редакційне використання)",
+ {id:42,sec:"Рецензії",ai:true,imdb:"tt28607951",date:"серпень 2026",heroUrl:"/journal/press/bd/tt28607951.jpg",credit:"Кадр з фільму «Анора». Пресматеріали правовласника, через TMDB",
   title:"«Анора»: попелюшка, якій не дали туфельку",
   ex:"Золота пальмова гілка Шона Бейкера — це комедія, що обертається на плач.",
   dek:"Майкі Медісон грає жінку, яка на годину повірила в казку — і фільм не пробачає світові цієї жорстокості.",
@@ -1641,7 +1730,7 @@ const ARTICLES=[
    "Потім казка тріскає. Майкі Медісон веде роль від зухвалості до відчаю без жодної фальшивої ноти, і саме її гра тримає фінал, у якому не залишається ні лиходіїв, ні переможців — лише втома. Бейкер знімає Нью-Йорк без глянцю, ручною камерою, і від цього боляче по-справжньому.",
    "«Анора» отримала Золоту пальмову гілку в Каннах не за скандал, а за чесність. Це фільм про те, як легко купити мрію й як дешево її потім викидають."
   ]},
- {id:43,sec:"Рецензії",ai:true,imdb:"tt17526714",date:"серпень 2026",credit:"Фото: MUBI — пресс-кіт (редакційне використання)",
+ {id:43,sec:"Рецензії",ai:true,imdb:"tt17526714",date:"серпень 2026",heroUrl:"/journal/press/bd/tt17526714.jpg",credit:"Кадр з фільму «Субстанція». Пресматеріали правовласника, через TMDB",
   title:"«Субстанція»: боді-горор про ціну молодості",
   ex:"Демі Мур і Марґарет Кволлі в найкривавішій сатирі року на культ вічної краси.",
   dek:"Кораллі Фаржа перетворює страх старіння на буквальне м'ясо — і не відводить камери.",
@@ -1650,7 +1739,7 @@ const ARTICLES=[
    "Кораллі Фаржа знімає це як тілесний кошмар у дусі Кроненберга: чим далі, тим більше крові, і фінал перетворюється на відвертий гран-гіньоль. Марґарет Кволлі як «молода версія» — не суперниця, а та сама людина, що ненавидить себе.",
    "«Субстанція» груба, надмірна й навмисно неприємна — але саме тому влучає. Це сатира, яка відмовляється бути елегантною, бо тема, про яку вона говорить, теж не буває елегантною."
   ]},
- {id:44,sec:"Рецензії",ai:true,imdb:"tt8999762",date:"серпень 2026",credit:"Фото: A24 — пресс-матеріали (редакційне використання)",
+ {id:44,sec:"Рецензії",ai:true,imdb:"tt8999762",date:"серпень 2026",heroUrl:"/journal/press/bd/tt8999762.jpg",credit:"Кадр з фільму «Бруталіст». Пресматеріали правовласника, через TMDB",
   title:"«Бруталіст»: три з половиною години про американську мрію та її ціну",
   ex:"Едрієн Броуді грає архітектора-емігранта в епосі Брейді Корбета на 70-мм плівці.",
   dek:"Це фільм про те, як країна вітає талант і одночасно змушує його платити за право залишитися.",
@@ -1659,7 +1748,7 @@ const ARTICLES=[
    "Брейді Корбет знімає амбітно й старомодно — на широку плівку, з антрактом, з масштабом, від якого відвикло сучасне кіно. Архітектура тут метафора: те, що людина будує, переживає її, але ніколи не належить їй повністю.",
    "«Бруталіст» вимагає терпіння й винагороджує його. Це рідкісний сучасний епос, який не боїться бути важким, бо говорить про важке: що коштує почати життя з нуля в чужій країні."
   ]},
- {id:45,sec:"Entertainment",ai:true,imdb:"tt5040012",date:"серпень 2026",credit:"Фото: Focus Features — кадр із фільму (редакційне використання)",
+ {id:45,sec:"Entertainment",ai:true,imdb:"tt5040012",date:"серпень 2026",heroUrl:"/journal/press/bd/tt5040012.jpg",credit:"Кадр з фільму «Носферату». Пресматеріали правовласника, через TMDB",
   title:"«Носферату» Роберта Еґґерса: готика, від якої холодно по-справжньому",
   ex:"Білл Скарсґард і Лілі-Роуз Депп у похмурому переспіві класики німого жаху.",
   dek:"Еґґерс не оновлює легенду про вампіра — він повертає їй бруд, забобони й хворобливу тілесність.",
@@ -1668,7 +1757,7 @@ const ARTICLES=[
    "Лілі-Роуз Депп грає Еллен як жінку на межі — між страхом і темним потягом, і саме її одержимість, а не сам монстр, є справжнім двигуном фільму. Оператор Джарін Блашке знімає майже без кольору, у сіро-синій імлі, і від цього кожен кадр здається вихопленим із XIX століття.",
    "«Носферату» доводить, що жах не потребує стрибків-переляків. Йому досить атмосфери, терпіння й віри в те, що темрява за вікном справді щось приховує."
   ]},
- {id:46,sec:"Entertainment",ai:true,imdb:"tt20215234",date:"серпень 2026",credit:"Фото: Focus Features — пресс-кіт (редакційне використання)",
+ {id:46,sec:"Entertainment",ai:true,imdb:"tt20215234",date:"серпень 2026",heroUrl:"/journal/press/bd/tt20215234.jpg",credit:"Кадр з фільму «Конклав». Пресматеріали правовласника, через TMDB",
   title:"«Конклав»: трилер, де зброя — це шепіт у коридорах Ватикану",
   ex:"Едвард Берґер і Рейф Файнз перетворюють вибори Папи на камерний детектив.",
   dek:"Найнапруженіше кіно року відбувається за зачиненими дверима, де голосують бюлетенями, а не пострілами.",
@@ -1677,7 +1766,7 @@ const ARTICLES=[
    "Едвард Берґер знімає Ватикан як лабіринт влади: ідеальні мармурові зали, приглушені голоси, політичні коаліції, що складаються й розпадаються за одну ніч. Це трилер без єдиного пострілу, де вся напруга — у поглядах і паузах.",
    "«Конклав» несподівано актуальний: він про те, як інституція обирає між традицією та змінами, і про те, що навіть найсвятіші стіни не рятують від людських амбіцій. Фінальний твіст залишає глядача з питаннями надовго після титрів."
   ]},
- {id:47,sec:"Entertainment",ai:true,imdb:"tt12037194",date:"серпень 2026",credit:"Фото: Warner Bros. Pictures — кадр із фільму (редакційне використання)",
+ {id:47,sec:"Entertainment",ai:true,imdb:"tt12037194",date:"серпень 2026",heroUrl:"/journal/press/bd/tt12037194.jpg",credit:"Кадр з фільму «Фуріоза». Пресматеріали правовласника, через TMDB",
   title:"«Фуріоза»: як народжується легенда пустелі",
   ex:"Джордж Міллер повертається у світ Максa з приквелом про молоду Фуріозу.",
   dek:"Аня Тейлор-Джой майже мовчить весь фільм — і все одно тримає його на плечах.",
@@ -1686,7 +1775,7 @@ const ARTICLES=[
    "Кріс Гемсворт як воєначальник Дементус — несподівано комічний і страшний водночас, лиходій, що прикриває порожнечу балаканиною. Міллер знову доводить, що вміє знімати екшн ясно й фізично: кожна гонитва читається, кожен удар має вагу.",
    "«Фуріоза» повільніша й сумніша за «Дорогу гніву», бо це історія походження, а не суцільний марафон. Але саме тому фінал, який замикається на початок легенди, б'є так точно."
   ]},
- {id:48,sec:"Entertainment",ai:true,imdb:"tt9218128",date:"серпень 2026",credit:"Фото: Paramount Pictures — пресс-кіт (редакційне використання)",
+ {id:48,sec:"Entertainment",ai:true,imdb:"tt9218128",date:"серпень 2026",heroUrl:"/journal/press/bd/tt9218128.jpg",credit:"Кадр з фільму «Гладіатор II». Пресматеріали правовласника, через TMDB",
   title:"«Гладіатор II»: Рідлі Скотт повертається на арену через 24 роки",
   ex:"Пол Мескал і Дензел Вашингтон у продовженні оскароносного епосу.",
   dek:"Дензел Вашингтон краде кожну сцену, у якій з'являється, — і саме заради нього варто йти в зал.",
@@ -1969,7 +2058,7 @@ function cuLoadReco(){
   _recoLoading=(async()=>{
     const [mod,vres]=await Promise.all([
       import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2'),
-      fetch('film-vectors.json').then(r=>r.json())
+      fetch('/film-vectors.json').then(r=>r.json())
     ]);
     _recoModel=await mod.pipeline('feature-extraction','Xenova/multilingual-e5-small');
     _recoDim=vres.dim;_recoN=vres.n;_recoIds=vres.ids;
@@ -2833,7 +2922,7 @@ async function cuOutingSubmit(){
 }
 function artHeroSrc(a){
   const poster=a.imdb?imgB(a.imdb):''; if(poster)return poster;      // 1) правильний постер фільму
-  const h=a.heroUrl||'';                                             // 2) власне зображення статті
+  let h=a.heroUrl||''; if(h&&!/^(https?:|\/|data:)/i.test(h))h='/'+h; // 2) власне зображення статті
   if(h && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(h) && h.indexOf('metahub')<0) return h;
   return '';                                                         // 3) інакше — брендована обкладинка
 }
@@ -2842,13 +2931,15 @@ const ART_GRAD=[['#241f18','#0d0b09'],['#1b2230','#0b0d12'],['#2a1b21','#0f0a0c'
 function _artMark(sec){const s=(sec||'').toLowerCase();if(s.includes('ukrain')||s.includes('україн'))return '🇺🇦';if(s.includes('festiv')||s.includes('award'))return '🏆';if(s.includes('технолог')||s.includes('tech'))return '🎞';if(s.includes('industry')||s.includes('індустр'))return '📊';if(s.includes('рецензі')||s.includes('review'))return '⭐';if(s.includes('entertain'))return '🍿';if(s.includes('зірк')||s.includes('interv'))return '🎤';return '🎬';}
 function artCover(a,big){const g=ART_GRAD[_artHash((a.title||'')+(a.sec||''))%ART_GRAD.length];
   return `<div class="artcover${big?' big':''}" style="background:linear-gradient(150deg,${g[0]} 0%,${g[1]} 100%)"><span class="ac-strip" aria-hidden="true"></span><span class="ac-mark" aria-hidden="true">${_artMark(a.sec)}</span><span class="ac-k">${(typeof jxLabel==='function'&&a.sec)?jxLabel(jxSec(a)):(a.sec||'Cinema UA')}</span></div>`;}
+function _jxM(u,big){ return (!big&&/^\/journal\/.+\.jpg$/i.test(u||'')&&!/\.m\.jpg$/i.test(u))?u.replace(/\.jpg$/i,'.m.jpg'):u; }
 function artMedia(a,big,contain){
+  if(a&&a.heroUrl&&!/^(https?:|\/|data:|blob:)/i.test(a.heroUrl))a.heroUrl='/'+a.heroUrl; // relative paths break after pushState to /a/<slug>/
   // Posters from Wikipedia are low-res and portrait; used raw as wide covers they look broken.
   // Treatment: heavily-blurred poster as a rich backdrop (hides low-res + bad crop) +,
   // where there's no overlaid text (contain=true), the sharp poster floated on top.
   const _own=(a&&a.heroUrl)||''; // an article's own landscape photo (press still) always wins over a poster
   if(_own && !a.heroTall && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(_own) && _own.indexOf('metahub')<0)
-    return `<img class="pf-land" src="${_own}" alt="" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('nocover')">`;
+    return `<img class="pf-land" src="${_jxM(_own,big)}" alt="" ${big?'fetchpriority="high"':'loading="lazy"'} decoding="async" onerror="if(this.src.indexOf('.m.jpg')>0){this.src=this.src.replace('.m.jpg','.jpg');return;}this.style.display='none';this.parentElement.classList.add('nocover')">`;
   if(a && a.imdb && typeof FILMIMG!=='undefined' && FILMIMG[a.imdb]){
     const bg=imgB(a.imdb), fg=imgP(a.imdb);
     return `<img class="pf-bg" src="${bg}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()">`
@@ -2919,12 +3010,12 @@ function jxCopyLink(id,btn){ const a=ARTICLES.find(x=>x.id===id); const url=a?jx
 window.addEventListener('load',()=>{ try{ const v=new URLSearchParams(location.search).get('a'); if(!v)return; let n=0; const t=setInterval(()=>{ n++; if(v==='top20'){ clearInterval(t); try{openTop20();}catch(e){} return; } const id=+v; if(ARTICLES.some(x=>x.id===id)){ clearInterval(t); openArticle(id); } else if(n>40){ clearInterval(t); } },200); }catch(e){} });
 function jxLogo(dark){ try{ const src=document.querySelector('header .logo .logoimg').src; if(!dark) return src; const b=src.split(',')[1]; return 'data:image/svg+xml;base64,'+btoa(atob(b).replace(/fill="white"/g,'fill="#111111"')); }catch(e){ return ''; } }
 function jxLandscape(a){ const h=(a&&a.heroUrl)||''; return !!(h && !a.heroTall && !/journal\/(ua|fest|world|industry|tech|ent|main)\.(jpg|png)/i.test(h) && h.indexOf('metahub')<0); }
-const JX_SECORDER=['Entertainment','Ukrainian Cinema','Технології кіно','Festivals & Awards','Industry','Рецензії','Зірки'];
+const JX_SECORDER=['Що подивитися','Entertainment','Ukrainian Cinema','Технології кіно','Festivals & Awards','Industry','Рецензії','Зірки'];
 function jxSec(a){ return JX_SECMAP[a.sec]||a.sec||'Entertainment'; }
 function jxLabel(s){ return JX_SECLABEL[s]||s; }
-let jxCur='all';
-function jxGo(s){ jxCur=s; renderJournal(); try{ document.getElementById('view-journal').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
-function jxMedia(a,cls){ return `<div class="jx-img ${cls||''}">${artMedia(a,true,true)}</div>`; }
+let jxCur=(function(){try{return new URLSearchParams(location.search).get('s')||'all';}catch(e){return 'all';}})();
+function jxGo(s,noPush){ jxCur=s; if(!noPush){ try{ history.pushState({cuSec:s},'',s==='all'?'/':'/?s='+encodeURIComponent(s)); }catch(e){} } renderJournal(); try{ document.getElementById('view-journal').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+function jxMedia(a,cls,hi){ let h=artMedia(a,true,true).replace(/src="(\/journal\/[^"]+?)(?<!\.m)\.jpg"/,'src="$1.m.jpg"'); if(!hi)h=h.replace('fetchpriority="high"','loading="lazy"'); return `<div class="jx-img ${cls||''}">${h}</div>`; }
 function jxFmtDate(d){ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m)return d||''; const mn=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']; return `${+m[3]} ${mn[+m[2]-1]} ${m[1]}`; }
 function jxMeta(a){ return `<div class="jx-meta">${[jxFmtDate(a.date),a.body&&a.body.length?artReadMin(a)+' хв читання':'',artSaved(a.id)?'🔖 збережено':''].filter(Boolean).join(' · ')}</div>`; }
 function jxCard(a,big){ return `<div class="jx-card ${big?'first':''}" onclick="openArticle(${a.id})">${jxMedia(a,big?'wide':'')}<div class="jx-k">${jxLabel(jxSec(a))}</div>${big?`<h3>${jxT(a)}</h3>`:`<h4>${jxT(a)}</h4>`}<p>${a.ex||a.dek||''}</p>${jxMeta(a)}</div>`; }
@@ -2932,7 +3023,7 @@ function renderJournal(){
   const box=document.getElementById('view-journal'); box.classList.add('jx');
   if(!window.cuArtReady && !window._jxWaitDone){
     if(!window._jxWaitT){ window._jxWaitT=setTimeout(()=>{ window._jxWaitDone=true; try{renderJournal();}catch(e){} },4500); }
-    box.innerHTML='<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Український кіножурнал · щотижня</div><div class="jx-logo">CINEMA <i>UA</i> JOURNAL</div></div><div class="jx-skel"><i></i><i></i><i></i></div></div>';
+    box.innerHTML='<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Український кіножурнал · щодня</div><div class="jx-logo">CINEMA <i>UA</i> JOURNAL</div></div><div class="jx-skel"><i></i><i></i><i></i></div></div>';
     return;
   }
   try{ document.documentElement.style.setProperty('--jxlogo','url("'+jxLogo(false)+'")'); }catch(e){}
@@ -2944,8 +3035,8 @@ function renderJournal(){
   secs.sort((p,q)=>{const i=JX_SECORDER.indexOf(p),j=JX_SECORDER.indexOf(q);return (i<0?99:i)-(j<0?99:j);});
   const _mn=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];const _d=new Date();
   const wk=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'][_d.getDay()];
-  const mast=`<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Український кіножурнал · щотижня</div><div class="jx-logo">CINEMA <i>UA</i> JOURNAL</div><div class="jx-dateline"><span>${wk}, ${_d.getDate()} ${_mn[_d.getMonth()]} ${_d.getFullYear()}</span><span>${list.length} матеріалів</span><span>Київ</span></div></div></div>
-    <nav class="jx-nav"><div class="jx-navin"><button class="${jxCur==='all'?'on':''}" onclick="jxGo('all')">Головна</button>${secs.map(s=>`<button class="${jxCur===s?'on':''}" onclick="jxGo('${s.replace(/'/g,"\\'")}')">${jxLabel(s)}</button>`).join('')}<button onclick="openTop20()">Топ-20</button></div></nav>`;
+  const mast=`<div class="jx-wrap"><div class="jx-mast"><div class="jx-eyebrow">Український кіножурнал · щодня</div><div class="jx-logo">CINEMA <i>UA</i> JOURNAL</div><div class="jx-dateline"><span>${wk}, ${_d.getDate()} ${_mn[_d.getMonth()]} ${_d.getFullYear()}</span><span>${list.length} матеріалів</span><span>Київ</span></div></div></div>
+    <nav class="jx-nav"><button class="jx-burg" aria-label="Меню розділів" aria-expanded="false" onclick="const n=this.closest('.jx-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button><span class="jx-cur" onclick="this.previousElementSibling.click()">${jxCur==='all'?'Головна':jxLabel(jxCur)}</span><div class="jx-navin"><button class="${jxCur==='all'?'on':''}" onclick="jxGo('all')">Головна</button>${secs.map(s=>`<button class="${jxCur===s?'on':''}" onclick="jxGo('${s.replace(/'/g,"\\'")}')">${jxLabel(s)}</button>`).join('')}<button onclick="openTop20()">Топ-20 планети</button></div></nav>`;
   if(jxCur!=='all'){
     const items=list.filter(a=>jxSec(a)===jxCur);
     box.innerHTML=mast+`<div class="jx-wrap"><div class="jx-sh"><h3>${jxLabel(jxCur)}</h3><span class="all" onclick="jxGo('all')">← На головну</span></div>`+(items.length?`<div class="jx-grid4 jx-shelf">${items.map(a=>jxCard(a)).join('')}</div>`:`<div class="jx-empty">У цьому розділі поки порожньо.</div>`)+`</div>`;
@@ -2954,16 +3045,17 @@ function renderJournal(){
   const lead=list[0]; const side=list.slice(1,6); const _rest=list.slice(6); const _land=_rest.filter(jxLandscape); const fresh=(_land.length>=3?_land:_rest).slice(0,_land.length>=3?Math.min(6,_land.length-_land.length%3||3):6);
   const persona=INTERVIEWS.find(a=>(a.imdb&&FILMIMG[a.imdb])||(a.heroUrl&&!/journal\//.test(a.heroUrl)))||null;
   let html=mast+`<div class="jx-wrap">`;
-  if(lead){ const pm=!jxLandscape(lead); html+=`<div class="jx-top"><div class="jx-lead ${pm?'pmode':''}" onclick="openArticle(${lead.id})">${jxMedia(lead,pm?'tall':'wide')}<div><div class="jx-k" style="margin-top:18px">Головне · ${jxLabel(jxSec(lead))}</div><h2>${jxT(lead)}</h2><p class="dek">${lead.dek||lead.ex||''}</p>${jxMeta(lead)}</div></div>
+  if(lead){ const pm=!jxLandscape(lead); html+=`<div class="jx-top"><div class="jx-lead ${pm?'pmode':''}" onclick="openArticle(${lead.id})">${jxMedia(lead,pm?'tall':'wide',1)}<div><div class="jx-k" style="margin-top:18px">Головне · ${jxLabel(jxSec(lead))}</div><h2>${jxT(lead)}</h2><p class="dek">${lead.dek||lead.ex||''}</p>${jxMeta(lead)}</div></div>
       <aside class="jx-side"><div class="jx-sidehead">Головне зараз</div>${side.map((a,i)=>`<div class="jx-li" onclick="openArticle(${a.id})"><span class="n">${i+1}</span><div><div class="jx-k">${jxLabel(jxSec(a))}</div><h4>${jxT(a)}</h4></div>${jxMedia(a)}</div>`).join('')}</aside></div>`; }
   if(persona){ html+=`<div class="jx-persona" onclick="openArticle(${persona.id})">${jxMedia(persona,'tall')}<div><div class="jx-k">Персона номера · ${persona.star||''}</div><blockquote>${(persona.quote||persona.title||'').replace(/^«|»$/g,'')}</blockquote><div class="who">${persona.star||''}</div><p class="ex">${persona.ex||''}</p><button class="jx-btn">Читати інтервʼю</button></div></div>`; }
   if(fresh.length){ html+=`<div class="jx-sh"><h3>Свіже в журналі</h3></div><div class="jx-grid3">${fresh.map(a=>jxCard(a)).join('')}</div>`; }
+  html+=`<div class="jx-band" onclick="openArticle(900109)"><div><div class="jx-k">Спецпроєкт · Рейтинг Cinema UA</div><h3>Топ-20 фільмів 2026 року</h3><p>Зведений індекс Rotten Tomatoes, Metacritic та IMDb: найкращі фільми року, жанрові топи, перлини і розчарування.</p></div><div class="jx-img"><img class="pf-land" src="/journal/press/top2026/tt45368240.jpg" alt="" loading="lazy" onerror="this.remove()"></div></div>`;
   html+=`<div class="jx-band" onclick="openTop20()"><div><div class="jx-k">Спецпроєкт · Канон Cinema UA</div><h3>Топ-20 фільмів планети</h3><p>Двадцять найкращих фільмів в історії: постери, режисери і короткий вердикт редакції.</p></div><div class="jx-img"><img class="pf-land" src="${imgP('tt0068646')}" alt="" loading="lazy" onerror="this.remove()"></div></div>`;
   const _seen=new Set(), _imgs=new Set(); const _key=a=>(jxLandscape(a)?a.heroUrl:(a.imdb||a.heroUrl||('id'+a.id)));
   [lead,...side,...fresh].filter(Boolean).forEach(a=>{_seen.add(a);_imgs.add(_key(a));});
   secs.forEach(s=>{ const items=[]; for(const a of list){ if(items.length>=4)break; if(jxSec(a)!==s||_seen.has(a)||_imgs.has(_key(a)))continue; items.push(a); _seen.add(a); _imgs.add(_key(a)); } if(!items.length)return;
     html+=`<div class="jx-sh"><h3>${jxLabel(s)}</h3><span class="all" onclick="jxGo('${s.replace(/'/g,"\\'")}')">Усі матеріали →</span></div><div class="jx-grid4 jx-shelf">${items.map(a=>jxCard(a)).join('')}</div>`; });
-  html+=`<section class="jx-about" id="jxAbout"><div class="jx-about-k">Про кінокомпанію</div><div class="jx-about-logo"><img src="${jxLogo(false)}" alt="Cinema UA"></div><div class="jx-about-txt"><p>Cinema UA — українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щотижня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p>Зараз у виробництві — «Брудний Ангел», чорно-білий нуар-трилер режисера Вови Лерта.</p></div></section>`;
+  html+=`<section class="jx-about" id="jxAbout"><div class="jx-about-k">Про кінокомпанію</div><div class="jx-about-logo"><img src="${jxLogo(false)}" alt="Cinema UA"></div><div class="jx-about-txt"><p>Cinema UA — українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щодня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p>Зараз у виробництві — «Брудний Ангел», чорно-білий нуар-трилер режисера Вови Лерта.</p></div></section>`;
   html+=`<div class="jx-foot"><b>Cinema UA · Journal</b><span>Факти з відкритих джерел · посилання наприкінці кожної статті · © Cinema UA, Київ, ${_d.getFullYear()}</span></div></div>`;
   box.innerHTML=html; try{const n=box.querySelector('.jx-nav'); if(n)n.scrollLeft=0;}catch(e){}
 }
@@ -3147,7 +3239,7 @@ let cur=null,mode="film",pickStars=0,flow={},uView=null;let purchased={},lastTic
 const overlay=document.getElementById('overlay'),modal=document.getElementById('modal');
 function openFilm(id){cur=id;mode="film";pickStars=0;draw();show()}
 function openArticle(id){cur=id;mode="article";drawArticle();show()}
-function openTop20(){mode="top20";drawTop20();show()}
+function openTop20(){if(window.cuNeedCatalog)cuNeedCatalog();mode="top20";drawTop20();show()}
 function t20open(imdb){ if(typeof JX_ONLY!=='undefined'&&JX_ONLY)return; const id=(typeof imdbToLocal==='function')?imdbToLocal(imdb):null; if(id&&FILMS.find(x=>x.id===id)){ openFilm(id); } else { toast('Цей фільм зʼявиться в каталозі найближчим часом'); } }
 function drawTop20(){
   const strip=TOP20.slice(0,10).map(m=>imgP(m.imdb)).filter(Boolean);
@@ -3232,12 +3324,24 @@ function watchStart(id){
   </div>`;
   document.body.appendChild(ov);
 }
-let _ovHist=false;
-function _finishClose(){overlay.classList.remove('show','page');document.body.style.overflow='';overlay.onscroll=null;if(typeof modal!=='undefined'&&modal)modal.innerHTML='';if(window._cuRec){try{window._cuRec.stop();}catch(e){}}_ovHist=false;}
-function show(){const page=(mode==='film'||mode==='article'||mode==='top20');overlay.classList.toggle('jxlight',mode==='article'||mode==='top20');const already=overlay.classList.contains('show');overlay.classList.toggle('page',page);overlay.classList.add('show');document.body.style.overflow='hidden';overlay.scrollTop=0;const _u=(mode==='article'&&cur!=null)?(function(){const _a=ARTICLES.find(x=>x.id===cur);return _a?jxHref(_a):('/?a='+cur);})():(mode==='top20'?location.pathname+'?a=top20':undefined);if(!already){try{history.pushState({cuOv:1},'',_u);}catch(e){}_ovHist=true;}else if(_u){try{history.replaceState({cuOv:1},'',_u);}catch(e){}}}
-function closeModal(){if(_ovHist){_ovHist=false;try{history.back();}catch(e){_finishClose();}}else{_finishClose();}}
-window.addEventListener('popstate',function(){if(overlay.classList.contains('show'))_finishClose();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+let _ovHist=false,_ovNoPush=false,_ovDepth=0;
+function cuOvPage(on,light){const h=document.documentElement;h.classList.toggle('ovpage',!!on);h.classList.toggle('ovlight',!!(on&&light));try{const m=document.querySelector('meta[name=theme-color]');if(m){if(!m.dataset.def)m.dataset.def=m.content;m.content=on?(light?'#ffffff':m.dataset.def):(document.documentElement.dataset.tc||m.dataset.def);}}catch(e){}}
+function _finishClose(){overlay.classList.remove('show','page');document.body.style.overflow='';cuOvPage(false);overlay.onscroll=null;if(typeof modal!=='undefined'&&modal)modal.innerHTML='';if(window._cuRec){try{window._cuRec.stop();}catch(e){}}_ovHist=false;_ovDepth=0;}
+/* UX 12.12: URL -> overlay route, so browser back/forward/swipe always match what is on screen */
+function _ovRoute(){ const q=new URLSearchParams(location.search).get('a'); if(q==='top20')return 'top20'; if(q&&+q)return +q; const m=location.pathname.match(/^\/a\/([^\/]+)\/?$/); if(m){ const a=ARTICLES.find(x=>jxSlug(x)===m[1]); if(a)return a.id; } return null; }
+function cuHome(){ if(_ovHist&&_ovDepth>0){ history.go(-_ovDepth); } else { _finishClose(); try{history.replaceState(null,'','/');}catch(e){} } }
+function show(){const page=(mode==='film'||mode==='article'||mode==='top20');overlay.classList.toggle('jxlight',mode==='article'||mode==='top20');const already=overlay.classList.contains('show');if(already&&!_ovNoPush){try{history.replaceState(Object.assign({},history.state||{},{cuOv:1,st:overlay.scrollTop}),'');}catch(e){}}overlay.classList.toggle('page',page);overlay.classList.add('show');document.body.style.overflow='hidden';cuOvPage(page,mode==='article'||mode==='top20');overlay.scrollTop=0;const _u=(mode==='article'&&cur!=null)?(function(){const _a=ARTICLES.find(x=>x.id===cur);return _a?jxHref(_a):('/?a='+cur);})():(mode==='top20'?'/?a=top20':undefined);if(_ovNoPush)return;if(!already){_ovDepth=1;try{history.pushState({cuOv:1,d:1},'',_u);}catch(e){}_ovHist=true;}else if(_u&&_u!==location.pathname+location.search){_ovDepth++;try{history.pushState({cuOv:1,d:_ovDepth},'',_u);}catch(e){}}}
+function closeModal(){if(_ovHist){try{history.back();}catch(e){_finishClose();}}else{_finishClose();try{if(/^\/a\/|[?&]a=/.test(location.pathname+location.search))history.replaceState(null,'','/');}catch(e){}}}
+window.addEventListener('popstate',function(e){
+  const r=_ovRoute();
+  if(r!=null){ const wasOpen=overlay.classList.contains('show'); _ovNoPush=true; try{ if(r==='top20')openTop20(); else openArticle(r); }catch(err){} _ovNoPush=false; _ovHist=true; _ovDepth=(e.state&&e.state.d)||1; const st=(e.state&&e.state.st)||0; requestAnimationFrame(()=>{overlay.scrollTop=st;}); return; }
+  if(overlay.classList.contains('show'))_finishClose();
+  const sec=new URLSearchParams(location.search).get('s')||'all'; if(typeof jxCur!=='undefined'&&sec!==jxCur){ jxGo(sec,true); }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!_jxCloseMenu())closeModal();}});
+function _jxCloseMenu(){ const n=document.querySelector('.jx .jx-nav.open'); if(!n)return false; n.classList.remove('open'); const b=n.querySelector('.jx-burg'); if(b)b.setAttribute('aria-expanded','false'); return true; }
+document.addEventListener('click',function(e){ const n=document.querySelector('.jx .jx-nav.open'); if(n&&!n.contains(e.target)){ e.preventDefault(); e.stopPropagation(); _jxCloseMenu(); } },true);
+(function(){ let y0=null; window.addEventListener('scroll',function(){ const n=document.querySelector('.jx .jx-nav.open'); if(!n){y0=null;return;} if(y0==null)y0=scrollY; if(Math.abs(scrollY-y0)>60){ _jxCloseMenu(); y0=null; } },{passive:true}); })();
 function draw(){mode==='film'?drawFilm():drawFlow()}
 function searchTag(t){closeModal();sTags.add(t);go('search')}
 
@@ -3270,10 +3374,10 @@ function drawArticle(){
   // body with an auto pull-quote lifted from a short, punchy middle paragraph
   const body=a.body||[]; let pqi=-1;
   if(body.length>=4){ const mid=Math.floor(body.length/2); for(let d=0;d<body.length;d++){ for(const j of [mid+d,mid-d]){ if(j>0&&j<body.length-1){ const s=(body[j]||'').trim(); if(s.length>=55&&s.length<=175){ pqi=j; break; } } } if(pqi>=0)break; } }
-  const bodyHtml=body.map((p,i)=>{ const lead=i===0?' class="lead"':''; const para=`<p${lead}>${p}</p>`; return (i===pqi)?`${para}<div class="pullq"><p>${p.replace(/[.!?…]+\s*$/,'')}</p></div>`:para; }).join('');
+  const bodyHtml=body.map((p,i)=>{ if(/^\s*<figure/.test(String(p)))return String(p); const isSrc=/^\s*(<i>)?\s*Джерел[ао]\s*:/i.test(String(p)); const lead=isSrc?' class="srcs"':(i===0?' class="lead"':''); const para=`<p${lead}>${isSrc?String(p).replace(/<\/?i>/g,''):p}</p>`; return (i===pqi)?`${para}<div class="pullq"><p>${p.replace(/[.!?…]+\s*$/,'')}</p></div>`:para; }).join('');
   modal.innerHTML=`<div class="artprog"><i id="artProg"></i></div>
-  <button class="artback" onclick="closeModal()"><span class="ar">←</span> Назад</button>
-  <article class="art"><div class="hero2">${artMedia(a,true,true)}<div class="g"></div>${a.credit?`<div class="credit">${a.credit}</div>`:''}</div>
+  <button class="artback" onclick="closeModal()" aria-label="Назад"><span class="ar">←</span><span class="lbl"> Назад</span></button>
+  <article class="art"><div class="hero2">${artMedia(a,true,true)}<div class="g"></div></div>${a.credit?`<div class="artcap">${a.credit}</div>`:''}
     <div class="body">
       <div class="kicker">${a.sec||'Cinema UA'}</div>
       <h1>${a.title}</h1>
@@ -3284,8 +3388,9 @@ function drawArticle(){
       ${filmBlock}
       ${reactBar}
       ${relBlock}
+      <button class="artall" onclick="cuHome()">Усі матеріали журналу →</button>
     </div></article>`;
-  setTimeout(()=>{ const bar=document.getElementById('artProg'); if(!bar||typeof overlay==='undefined')return; overlay.onscroll=()=>{ const h=overlay.scrollHeight-overlay.clientHeight; bar.style.transform='scaleX('+(h>0?Math.min(1,Math.max(0,overlay.scrollTop/h)):0)+')'; }; overlay.onscroll(); },40);
+  setTimeout(()=>{ const bar=document.getElementById('artProg'); if(!bar||typeof overlay==='undefined')return; const bk=modal.querySelector('.artback'); overlay.onscroll=()=>{ const h=overlay.scrollHeight-overlay.clientHeight; bar.style.transform='scaleX('+(h>0?Math.min(1,Math.max(0,overlay.scrollTop/h)):0)+')'; if(bk)bk.classList.toggle('mini',overlay.scrollTop>140); }; overlay.onscroll(); },40);
 }
 
 const WTW_PLATFORMS=[
@@ -3540,7 +3645,7 @@ function flowDone(f){const t=lastTicket;return `<div class="ticket"><div style="
 let catalogLoaded=false;
 async function loadFullCatalog(){
   try{
-    const res=await fetch('films-extra.json',{cache:'force-cache'});
+    const res=await fetch('/films-extra.json',{cache:'force-cache'});
     if(!res.ok)return;
     const data=await res.json();
     const have=new Set(FILMS.map(f=>IMDB[f.id]).filter(Boolean));
@@ -3559,7 +3664,10 @@ async function loadFullCatalog(){
   }catch(e){/* file:// або офлайн — базовий каталог уже працює */}
 }
 /* loadUaPosters removed — posters now come from the correct cached map (FILMIMG / film-images.json), not from Wikidata P18 (which returns non-poster free images). */
-renderHome();startLive();loadWikidata();loadFilmImages();loadTrailers();loadDescriptions();loadFullCatalog().then(()=>{loadFilmImages();loadTrailers();if(window.cuReloadStates)cuReloadStates();});
+if(typeof JX_ONLY!=='undefined'&&JX_ONLY){ /* journal mode: only what the magazine needs, heavy catalog later when idle */
+  window.CU_FI_URL='/journal/fi.json'; loadFilmImages();
+  let _lateDone=false; window.cuNeedCatalog=()=>{ if(_lateDone)return; _lateDone=true; window.CU_FI_URL=null; loadTrailers();loadDescriptions();loadFullCatalog().then(()=>{loadFilmImages();loadTrailers();if(window.cuReloadStates)cuReloadStates();}); };
+}else{ renderHome();startLive();loadWikidata();loadFilmImages();loadTrailers();loadDescriptions();loadFullCatalog().then(()=>{loadFilmImages();loadTrailers();if(window.cuReloadStates)cuReloadStates();}); }
 if(typeof JX_ONLY!=='undefined'&&JX_ONLY){ const _go=window.go; window.go=function(v){ return _go(['home','afisha','collection','concierge','companions','tops','search','quiz','playlists','community','rewards','profile'].includes(v)?'journal':v); }; }
 if((typeof JX_ONLY!=='undefined'&&JX_ONLY)||!location.search){ try{ go('journal'); }catch(e){} }
 document.querySelector('.tabbar a[data-v="home"]')?.classList.add('on');
@@ -3674,18 +3782,22 @@ cuMaybeOnboard();
   async function ensureFilm(id){ try{ await db().rpc('ensure_film',meta(id)); }catch(e){console.warn('ensureFilm',e.message);} }
   // --- Journal: merge server-generated articles into the seed ARTICLES array ---
   let _artLoaded=false; const _artIds=new Set();
-  window.cuLoadArticles=async function(){ if(_artLoaded||!sb)return; _artLoaded=true;
-    try{
-      const {data,error}=await db().from('articles').select('id,slug,section,title,dek,excerpt,body,hero_url,credit,imdb,is_ai,published_at').eq('status','published').order('published_at',{ascending:false}).limit(300);
-      if(error||!data||!data.length){ if(error)_artLoaded=false; window.cuArtReady=true; try{ if(typeof view!=='undefined'&&view==='journal')renderJournal(); }catch(e){} return; }
+  function _ingest(data){
       const fmt=d=>{try{return new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}};
       let added=0;
       for(const r of data){ const aid=900000+Number(r.id); if(_artIds.has(aid))continue; _artIds.add(aid);
         const body=Array.isArray(r.body)?r.body:(r.body?[String(r.body)]:[]);
-        ARTICLES.push({id:aid,slug:r.slug||undefined,sec:r.section||'Entertainment',ai:r.is_ai!==false,imdb:r.imdb||undefined,heroUrl:r.hero_url||undefined,credit:r.credit||undefined,title:r.title||'',ex:r.excerpt||'',dek:r.dek||'',body,date:fmt(r.published_at),feat:false});
+        ARTICLES.push({id:aid,slug:r.slug||undefined,sec:r.section||'Entertainment',ai:r.is_ai!==false,imdb:r.imdb||undefined,heroUrl:(r.hero_url?(/^(https?:|\/|data:)/i.test(r.hero_url)?r.hero_url:'/'+r.hero_url):undefined),credit:r.credit||undefined,title:r.title||'',ex:r.excerpt||'',dek:r.dek||'',body,date:fmt(r.published_at),feat:false});
         added++; }
-      window.cuArtReady=true;
-      if(typeof view!=='undefined'&&view==='journal'&&typeof renderJournal==='function')renderJournal();
+      window.cuArtReady=true; return added;
+  }
+  if(Array.isArray(window.CU_DB_ROWS)&&window.CU_DB_ROWS.length){ try{ _ingest(window.CU_DB_ROWS); if(typeof view!=='undefined'&&view==='journal'&&typeof renderJournal==='function')renderJournal(); }catch(e){} }
+  window.cuLoadArticles=async function(){ if(_artLoaded||!sb)return; _artLoaded=true;
+    try{
+      const {data,error}=await db().from('articles').select('id,slug,section,title,dek,excerpt,body,hero_url,credit,imdb,is_ai,published_at').eq('status','published').order('published_at',{ascending:false}).limit(300);
+      if(error||!data||!data.length){ if(error)_artLoaded=false; window.cuArtReady=true; try{ if(typeof view!=='undefined'&&view==='journal')renderJournal(); }catch(e){} return; }
+      const added=_ingest(data);
+      if(added&&typeof view!=='undefined'&&view==='journal'&&typeof renderJournal==='function')renderJournal();
     }catch(e){ _artLoaded=false; window.cuArtReady=true; try{ if(typeof view!=='undefined'&&view==='journal')renderJournal(); }catch(_){} }
   };
 
