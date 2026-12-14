@@ -262,6 +262,7 @@ def article_page(it, items):
         f'</div><div class="s">{esc(sec_label(x["sec"]))}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>' for x in more)
     date_h = uk_date(it['dt']) if it['dt'] else ''
     tix = ''
+    banner = ('<div class="cu-banner" role="img" aria-label="«Брудний Ангел», режисер Вова Лерт. Тільки в кінотеатрах з 7 січня" style="margin:22px 0;border-radius:12px;overflow:hidden;background:#0b0a08;aspect-ratio:3/1;line-height:0"><video src="/journal/banners/dirty-angel.mp4" poster="/journal/banners/dirty-angel.jpg" autoplay muted loop playsinline preload="metadata" width="1920" height="640" style="width:100%;height:100%;object-fit:cover;display:block"></video></div>') if it.get('sec') == 'Що подивитися' else ''
     for f in (fetch_films() or []):
         if f.get('rerelease') or not f.get('buy_url'):
             continue
@@ -296,7 +297,7 @@ def article_page(it, items):
 <h1>{esc(title)}</h1>
 {f'<p class="dek">{esc(strip_tags(it["dek"]))}</p>' if it['dek'] else ''}
 <div class="by"><span>{SITE_NAME}</span>{f'<time datetime="{pub}">{date_h}</time>' if pub else ''}<span>{it['rmin']} хв читання</span></div>
-{tix}<div class="body">{body}</div>
+{tix}{banner}<div class="body">{body}</div>
 <div class="end">◆ ◆ ◆</div>
 <div class="share"><h3>Поділитися</h3><div class="row">
 <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={qu}" target="_blank" rel="noopener"><b>f</b>Facebook</a>
