@@ -33,6 +33,17 @@ def sec_label(sec):
     return SECLABEL.get(sec, sec)
 
 
+RUB_SLUG = {"Що подивитися": "shcho-podyvytysia", "Entertainment": "rozvagy", "Ukrainian Cinema": "ukrainske-kino",
+            "Technology": "tekhnolohii-kino", "Технології кіно": "tekhnolohii-kino", "Festivals & Awards": "festyvali-ta-nahorody",
+            "Industry": "industriia", "Рецензії": "retsenzii", "Зірки": "zirky", "Інтервʼю": "zirky", "Зірки та інтерв'ю": "zirky"}
+def rub_slug(sec):
+    lab = sec_label(sec)
+    for k in (sec, SECMAP.get(sec, sec), lab):
+        if k in RUB_SLUG:
+            return RUB_SLUG[k]
+    return re.sub(r'[^a-z0-9]+', '-', (lab or 'rozvagy').lower()).strip('-') or 'rozvagy'
+
+
 def norm(t):
     return re.sub(r'[^a-zа-яіїєґ0-9]+', '', (t or '').lower())
 
@@ -236,7 +247,7 @@ def article_page(it, items):
         ld["image"] = [img]
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": sec_label(it['sec']), "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": sec_label(it['sec']), "item": SITE + "/rubryka/" + rub_slug(it['sec']) + "/"},
         {"@type": "ListItem", "position": 3, "name": title, "item": it['url']}]}
     u = it['url']
     from urllib.parse import quote
@@ -256,9 +267,10 @@ def article_page(it, items):
             return '<p class="srcs">' + re.sub(r'</?i>', '', str(p)) + '</p>'
         return f'<p>{p}</p>'
     body = ''.join(_bp(p) for p in it['body'])
-    more = [x for x in items if x is not it and not x['thin'] and x['image']][:6]
+    _pool = [x for x in items if x is not it and not x['thin'] and x['image']]
+    more = ([x for x in _pool if rub_slug(x['sec']) == rub_slug(it['sec'])][:4] + [x for x in _pool if rub_slug(x['sec']) != rub_slug(it['sec'])])[:6]
     cards = ''.join(
-        f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(x["image"])}" alt="" loading="lazy">' if x['image'] else '') +
+        f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(x["image"])}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
         f'</div><div class="s">{esc(sec_label(x["sec"]))}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>' for x in more)
     date_h = uk_date(it['dt']) if it['dt'] else ''
     tix = ''
@@ -284,7 +296,7 @@ def article_page(it, items):
 {f'<meta property="article:published_time" content="{pub}">' if pub else ''}<meta property="article:section" content="{esc(sec_label(it['sec']))}">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#0b0a08">
 {FONTS}
-<style>{CSS}.tix{{display:flex;flex-direction:column;gap:4px;margin:18px 0 6px;padding:14px 18px;border-radius:14px;background:#111;color:#fff;text-decoration:none}}.tix span{{font:700 11px/1 var(--sans,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#f6c000}}.tix b{{font-size:16px}}</style>
+<style>{CSS}{FOOT_CSS}.tix{{display:flex;flex-direction:column;gap:4px;margin:18px 0 6px;padding:14px 18px;border-radius:14px;background:#111;color:#fff;text-decoration:none}}.tix span{{font:700 11px/1 var(--sans,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#f6c000}}.tix b{{font-size:16px}}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 </head><body>
@@ -293,7 +305,7 @@ def article_page(it, items):
 <div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
 {hero}
 <article>
-<a class="k" href="/?s={quote(it['sec'] or '')}">{esc(sec_label(it['sec']))}</a>
+<a class="k" href="/rubryka/{rub_slug(it['sec'])}/">{esc(sec_label(it['sec']))}</a>
 <h1>{esc(title)}</h1>
 {f'<p class="dek">{esc(strip_tags(it["dek"]))}</p>' if it['dek'] else ''}
 <div class="by"><span>{SITE_NAME}</span>{f'<time datetime="{pub}">{date_h}</time>' if pub else ''}<span>{it['rmin']} хв читання</span></div>
@@ -310,7 +322,7 @@ def article_page(it, items):
 </article>
 <section class="more"><h2>Читайте також</h2><div class="grid">{cards}</div><p style="text-align:center;margin:30px 0 0"><a class="allbtn" href="/">Усі матеріали журналу →</a></p></section>
 <section class="about"><div><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA"></div><div><p>Cinema UA: українська кінокомпанія. Ми знімаємо кіно і розповідаємо про нього: щодня Cinema UA Journal збирає головне зі світу Голлівуду, українського кіно, фестивалів і кінотехнологій.</p><p><a href="https://cinema.ua/">cinema.ua</a></p></div></section>
-<footer><b>Cinema UA · Journal</b><span>Факти з відкритих джерел · посилання наприкінці кожної статті · © Cinema UA, Київ, {datetime.date.today().year}</span></footer>
+{footer_html()}
 </body></html>"""
 
 
@@ -336,7 +348,7 @@ def build_home(items):
     # visible static archive of latest articles (crawlable without JS, useful for readers)
     latest = [x for x in items if not x['thin']][:40]
     arch = ''.join(f'<li><a href="/a/{x["slug"]}/">{esc(strip_tags(x["title"]))}</a></li>' for x in latest)
-    s = s.replace('</body>', '<nav class="cu-arch" aria-label="Останні статті журналу" style="max-width:1120px;margin:40px auto 30px;padding:0 20px;font-family:var(--sans,system-ui);font-size:14px;line-height:1.5"><h2 style="font-family:Georgia,serif;font-size:22px;margin:0 0 12px">Останні статті</h2><ul style="columns:2 320px;column-gap:32px;padding-left:18px;margin:0">' + arch + '</ul><p style="margin:14px 0 0"><a href="/afisha/">Афіша: що йде в кіно зараз →</a></p></nav>\n</body>', 1)
+    s = s.replace('</body>', '<nav class="cu-arch" aria-label="Останні статті журналу" style="max-width:1120px;margin:40px auto 30px;padding:0 20px;font-family:var(--sans,system-ui);font-size:14px;line-height:1.5"><h2 style="font-family:Georgia,serif;font-size:22px;margin:0 0 12px">Останні статті</h2><ul style="columns:2 320px;column-gap:32px;padding-left:18px;margin:0">' + arch + '</ul><p style="margin:14px 0 0"><a href="/afisha/">Афіша: що йде в кіно зараз →</a></p><p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px">' + ''.join(f'<a href="/rubryka/{rub_slug(r)}/">{esc(sec_label(r))}</a>' for r in RUB_ORDER) + '<a href="/pro-redaktsiiu/">Про редакцію</a><a href="/redaktsiina-polityka/">Редакційна політика</a><a href="/kontakty/">Контакти</a><a href="/rss.xml">RSS</a></p></nav>\n</body>', 1)
     # speed: ship published DB articles inside the page (no wait for Supabase on first paint)
     rows = [dict(r, is_ai=True) for r in fetch_db()][:300]
     inline = '<script>window.CU_DB_ROWS=' + json.dumps(rows, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
@@ -348,6 +360,7 @@ def build_sitemaps(items):
     now = datetime.datetime.now(datetime.timezone.utc)
     urls = [f"<url><loc>{SITE}/</loc><lastmod>{now.date().isoformat()}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>",
             f"<url><loc>{SITE}/afisha/</loc><lastmod>{now.date().isoformat()}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>"]
+    urls += [f"<url><loc>{SITE}{u}</loc><lastmod>{now.date().isoformat()}</lastmod></url>" for u in EXTRA_URLS]
     for it in items:
         if it['thin']:
             continue
@@ -421,6 +434,7 @@ AF_CSS = """
 """
 
 _FILMS=None
+EXTRA_URLS=[]
 def fetch_films():
     global _FILMS
     if _FILMS is not None:
@@ -506,6 +520,123 @@ def build_afisha(items):
     print(f"afisha: {len(now)} now, {len(soon)} soon")
 
 
+RUB_ORDER = ["Що подивитися", "Entertainment", "Ukrainian Cinema", "Festivals & Awards", "Industry", "Technology", "Рецензії", "Зірки"]
+
+def footer_html():
+    rubs = ''.join(f'<a href="/rubryka/{rub_slug(r)}/">{esc(sec_label(r))}</a>' for r in RUB_ORDER)
+    return (f'<footer class="cuf"><div class="cuf-r"><b>Рубрики:</b> {rubs}<a href="/afisha/">Афіша</a></div>'
+            f'<div class="cuf-r"><a href="/pro-redaktsiiu/">Про редакцію</a><a href="/redaktsiina-polityka/">Редакційна політика</a>'
+            f'<a href="/kontakty/">Контакти</a><a href="/rss.xml">RSS</a></div>'
+            f'<div class="cuf-r"><b>Cinema UA · Journal</b><span>Факти з відкритих джерел · посилання наприкінці кожної статті · © Cinema UA, Київ, {datetime.date.today().year}</span></div></footer>')
+
+FOOT_CSS = ".cuf{display:block!important}.cuf-r{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;align-items:baseline}.cuf a{color:var(--ink2);text-decoration:none}.cuf a:hover{text-decoration:underline}"
+
+def simple_page(path, title, desc, inner, ld=None, robots="index,follow,max-image-preview:large"):
+    url = SITE + path
+    lds = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
+    pg = f"""<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(title)} | {SITE_NAME}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}">
+<link rel="canonical" href="{url}"><link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="{SITE}/rss.xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#ffffff">
+{FONTS}<style>{CSS}{FOOT_CSS}.pg{{max-width:1100px;margin:0 auto;padding:0 20px 30px}}.pg h1{{text-align:left;margin:26px 0 12px}}.pg .lead{{font-family:var(--read);font-size:19px;line-height:1.6;color:var(--ink2);max-width:780px;margin:0 0 24px}}.pg .txt{{font-family:var(--read);font-size:18px;line-height:1.7;max-width:760px}}.pg .txt h2{{font-family:var(--serif);font-size:24px;margin:28px 0 8px}}</style>
+{lds}</head><body>
+<div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
+<main class="pg">{inner}</main>
+{footer_html()}
+</body></html>"""
+    d = os.path.join(ROOT, path.strip('/'))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(pg)
+
+
+def card_html(x):
+    return (f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' +
+            (f'<img src="{esc(x["image"])}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
+            f'</div><div class="s">{esc(uk_date(x["dt"])) if x["dt"] else ""}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>')
+
+
+RUB_DESC = {
+    "Що подивитися": "Добірки фільмів і серіалів на будь-який настрій: що подивитися в кіно цього тижня, вдома на стрімінгах, з дітьми, на побачення і на свята.",
+    "Entertainment": "Головні новини Голлівуду: прем'єри, трейлери, дати виходу, касові збори і найгучніші фільми року.",
+    "Ukrainian Cinema": "Українське кіно: прем'єри, фестивалі, нові фільми українських режисерів і їхній шлях у світі.",
+    "Festivals & Awards": "Кінофестивалі і нагороди: «Оскар», «Золотий глобус», Канни, Берлінале, Венеція, Sundance і українські фестивалі.",
+    "Industry": "Кіноіндустрія: студії, угоди, касові збори, стрімінги і бізнес Голлівуду.",
+    "Technology": "Технології кіно: камери, плівка, IMAX, операторська робота і як знімають великі фільми.",
+    "Рецензії": "Рецензії та критика: що кажуть критики про нові фільми.",
+    "Зірки": "Зірки та інтерв'ю: новини про акторів і режисерів, їхні нові ролі, заяви і кар'єру.",
+}
+
+def build_rubrics(items):
+    made = []
+    for r in RUB_ORDER:
+        slug = rub_slug(r)
+        lst = [x for x in items if not x['thin'] and rub_slug(x['sec']) == slug]
+        if not lst:
+            continue
+        lab = sec_label(r)
+        title = f"{lab}: новини і статті"
+        desc = RUB_DESC.get(r, lab)
+        ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": desc, "url": f"{SITE}/rubryka/{slug}/", "inLanguage": "uk",
+               "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": x['url']} for i, x in enumerate(lst[:50])]}},
+              {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                  {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": SITE + "/"},
+                  {"@type": "ListItem", "position": 2, "name": lab, "item": f"{SITE}/rubryka/{slug}/"}]}]
+        inner = f'<h1>{esc(lab)}</h1><p class="lead">{esc(desc)}</p><div class="grid">{"".join(card_html(x) for x in lst)}</div>'
+        simple_page(f"/rubryka/{slug}/", title, desc, inner, ld)
+        made.append(slug)
+    return made
+
+
+INFO_PAGES = {
+    "/pro-redaktsiiu/": ("Про редакцію", "Cinema UA Journal: щоденний український кіножурнал кінокомпанії Cinema UA. Хто ми, про що пишемо і як працюємо.",
+        """<h1>Про редакцію</h1><div class="txt">
+<p><b>Cinema UA Journal</b> це щоденний український кіножурнал кінокомпанії Cinema UA. Ми розповідаємо про головне зі світу кіно українською мовою: новини Голлівуду і українського кіно, прем'єри і дати виходу, фестивалі і нагороди, кінотехнології, а також добірки «Що подивитися» на будь-який настрій.</p>
+<h2>Хто ми</h2><p>Cinema UA це українська кінокомпанія з Києва. Ми самі знімаємо кіно, тому пишемо про нього зсередини: як знімали, на що, хто працював за камерою і чому фільм вийшов саме таким.</p>
+<h2>Що ми робимо</h2><p>Щодня ми стежимо за провідними світовими і українськими кіновиданнями, перевіряємо факти щонайменше за двома джерелами і пишемо власні матеріали з контекстом і предисторією. Наприкінці кожної статті ми вказуємо джерела. Розділ «Афіша» щодня показує, що зараз іде в кінотеатрах України.</p>
+<h2>Наші принципи</h2><p>Тільки перевірені факти, справжні цитати з атрибуцією, чутки ми позначаємо як чутки. Як ми працюємо з джерелами, ілюстраціями і технологіями, описано в <a href="/redaktsiina-polityka/">редакційній політиці</a>.</p>
+<p>Зв'язатися з нами: <a href="/kontakty/">контакти</a>.</p></div>"""),
+    "/redaktsiina-polityka/": ("Редакційна політика", "Як Cinema UA Journal перевіряє факти, працює з джерелами, ілюстраціями, виправленнями і технологіями штучного інтелекту.",
+        """<h1>Редакційна політика</h1><div class="txt">
+<h2>Факти і джерела</h2><p>Ми публікуємо лише факти, які можна перевірити у відкритих джерелах, і звіряємо їх щонайменше за двома незалежними виданнями. Наприкінці кожної статті вказано джерела. Цитати подаються лише справжні, з указанням, хто і де їх сказав. Чутки і неофіційні повідомлення ми прямо позначаємо як чутки з назвою видання, яке їх поширило.</p>
+<h2>Ілюстрації</h2><p>Для ілюстрацій ми використовуємо офіційні пресматеріали правовласників (кадри з фільмів і серіалів, промо-фото студій і прокатників), які надаються для преси, а також зображення з вільними ліцензіями. Під кожним кадром вказано його походження.</p>
+<h2>Технології</h2><p>Редакція використовує інструменти штучного інтелекту для пошуку і структурування інформації та підготовки чернеток новин. Кожен матеріал спирається на перевірені джерела, а редакція відповідає за опублікований текст. Ми не генеруємо фотографії реальних людей і не вигадуємо цитат.</p>
+<h2>Виправлення</h2><p>Якщо ви помітили помилку, напишіть нам через сторінку <a href="/kontakty/">контактів</a>. Ми виправляємо неточності якнайшвидше і, якщо помилка суттєва, зазначаємо це в тексті.</p>
+<h2>Незалежність</h2><p>Cinema UA Journal належить кінокомпанії Cinema UA. Ми не публікуємо матеріали, що популяризують сучасне російське кіно.</p></div>"""),
+    "/kontakty/": ("Контакти", "Як зв'язатися з редакцією Cinema UA Journal: пропозиції, виправлення, співпраця і реклама.",
+        """<h1>Контакти</h1><div class="txt">
+<p><b>Cinema UA Journal</b><br>Кінокомпанія Cinema UA<br>Київ, Україна</p>
+<p>Сайт компанії: <a href="https://cinema.ua/">cinema.ua</a></p>
+<p>Пропозиції матеріалів, виправлення, співпраця з прокатниками, фестивалями і кінокомпаніями: пишіть нам через сайт <a href="https://cinema.ua/">cinema.ua</a>.</p></div>"""),
+}
+
+def build_info_pages():
+    org = {"@context": "https://schema.org", "@type": "NewsMediaOrganization", "name": SITE_NAME, "url": SITE + "/",
+           "logo": SITE + "/icons/icon-512.png", "parentOrganization": {"@type": "Organization", "name": "Cinema UA", "url": "https://cinema.ua/"},
+           "publishingPrinciples": SITE + "/redaktsiina-polityka/", "correctionsPolicy": SITE + "/redaktsiina-polityka/",
+           "verificationFactCheckingPolicy": SITE + "/redaktsiina-polityka/", "ethicsPolicy": SITE + "/redaktsiina-polityka/",
+           "address": {"@type": "PostalAddress", "addressLocality": "Київ", "addressCountry": "UA"}}
+    for path, (title, desc, inner) in INFO_PAGES.items():
+        simple_page(path, title, desc, inner, [org])
+    return list(INFO_PAGES)
+
+
+def build_rss(items):
+    from email.utils import format_datetime
+    lst = [x for x in items if not x['thin'] and x['dt']][:50]
+    its = ''.join(
+        f"<item><title>{esc(strip_tags(x['title']))}</title><link>{x['url']}</link><guid isPermaLink=\"true\">{x['url']}</guid>"
+        f"<pubDate>{format_datetime(x['dt'])}</pubDate><category>{esc(sec_label(x['sec']))}</category>"
+        f"<description>{esc(strip_tags(x['dek']))}</description>" + (f"<enclosure url=\"{esc(x['image'])}\" type=\"image/jpeg\" length=\"0\"/>" if x['image'] else '') + "</item>\n"
+        for x in lst)
+    rss = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+           f'<title>{SITE_NAME}</title><link>{SITE}/</link><description>{esc(HOME_DESC)}</description><language>uk</language>'
+           f'<atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml"/>\n{its}</channel></rss>\n')
+    open(os.path.join(ROOT, 'rss.xml'), 'w', encoding='utf-8').write(rss)
+
+
 def main():
     build_assets()
     items = collect()
@@ -517,6 +648,9 @@ def main():
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(it, items))
     build_home(items)
     build_afisha(items)
+    global EXTRA_URLS
+    EXTRA_URLS = ['/rubryka/' + r + '/' for r in build_rubrics(items)] + build_info_pages()
+    build_rss(items)
     n_news = build_sitemaps(items)
     print(f"articles: {len(items)}, news-sitemap: {n_news}")
     fallen=[i for i in items if i.get('law')!='A' and not i['thin']]
