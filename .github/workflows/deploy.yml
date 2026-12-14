@@ -1,0 +1,91 @@
+name: Deploy journal
+
+# main -> journal.cinema.ua (prod), dev -> dev.journal.cinema.ua
+# Also rebuilds the static SEO pages (/a/<slug>/, sitemaps) from Supabase
+# every 3 hours, so new articles published straight to the DB get their
+# pages without a manual commit.
+
+on:
+  push:
+    branches: [main, dev]
+    paths-ignore:
+      - 'README.md'
+      - 'db/**'
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: 'Rebuild static SEO pages before deploy'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'development' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Rebuild static SEO pages
+        if: github.event_name != 'workflow_dispatch' || inputs.rebuild
+        continue-on-error: true   # if Supabase is down, deploy what is committed
+        run: python3 tools/build_static.py
+
+      - name: Commit regenerated pages
+        if: github.ref_name == 'main'
+        run: |
+          git config user.name  "cinema-ua-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A a index.html sitemap.xml news-sitemap.xml robots.txt journal/slugs.json
+          if git diff --cached --quiet; then
+            echo "No changes in static pages"
+          else
+            git commit -m "chore: rebuild static SEO pages [skip ci]"
+            git push
+          fi
+
+      - name: Upload to cPanel (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          server-dir: ${{ vars.FTP_SERVER_DIR || (github.ref_name == 'main' && 'journal.cinema.ua/' || 'dev.journal.cinema.ua/') }}
+          state-name: .ftp-deploy-sync-state.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .netlify/**
+            db/**
+            tools/**
+            README.md
+            .cpanel.yml
+
+      - name: Smoke test
+        if: github.ref_name == 'main'
+        run: |
+          sleep 5
+          for u in / /club.html /sitemap.xml /robots.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://journal.cinema.ua$u")
+            echo "$u -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
