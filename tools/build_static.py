@@ -261,6 +261,15 @@ def article_page(it, items):
         f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(x["image"])}" alt="" loading="lazy">' if x['image'] else '') +
         f'</div><div class="s">{esc(sec_label(x["sec"]))}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>' for x in more)
     date_h = uk_date(it['dt']) if it['dt'] else ''
+    tix = ''
+    for f in (fetch_films() or []):
+        if f.get('rerelease') or not f.get('buy_url'):
+            continue
+        if f'«{f["title"]}'.lower() in title.lower():
+            lab = 'Іде в кіно' if f['release_status'] == 'now' else 'Скоро в кіно'
+            tix = (f'<a class="tix" href="{esc(f["buy_url"])}" target="_blank" rel="noopener"><span>{lab}</span>'
+                   f'<b>Купити квиток на «{esc(f["title"])}» →</b></a>')
+            break
     og_img = f'<meta property="og:image" content="{esc(img)}"><meta name="twitter:image" content="{esc(img)}">' if img else ''
     return f"""<!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -274,12 +283,12 @@ def article_page(it, items):
 {f'<meta property="article:published_time" content="{pub}">' if pub else ''}<meta property="article:section" content="{esc(sec_label(it['sec']))}">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#0b0a08">
 {FONTS}
-<style>{CSS}</style>
+<style>{CSS}.tix{{display:flex;flex-direction:column;gap:4px;margin:18px 0 6px;padding:14px 18px;border-radius:14px;background:#111;color:#fff;text-decoration:none}}.tix span{{font:700 11px/1 var(--sans,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#f6c000}}.tix b{{font-size:16px}}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 </head><body>
 <header class="top"><div class="in"><a href="https://cinema.ua/" aria-label="Cinema UA"><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA" width="208" height="24"></a>
-<nav><a href="/" >Журнал</a><a class="hide-m" href="https://cinema.ua/">Про компанію</a></nav></div></header>
+<nav><a href="/" >Журнал</a><a href="/afisha/">Афіша</a><a class="hide-m" href="https://cinema.ua/">Про компанію</a></nav></div></header>
 <div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
 {hero}
 <article>
@@ -287,7 +296,7 @@ def article_page(it, items):
 <h1>{esc(title)}</h1>
 {f'<p class="dek">{esc(strip_tags(it["dek"]))}</p>' if it['dek'] else ''}
 <div class="by"><span>{SITE_NAME}</span>{f'<time datetime="{pub}">{date_h}</time>' if pub else ''}<span>{it['rmin']} хв читання</span></div>
-<div class="body">{body}</div>
+{tix}<div class="body">{body}</div>
 <div class="end">◆ ◆ ◆</div>
 <div class="share"><h3>Поділитися</h3><div class="row">
 <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={qu}" target="_blank" rel="noopener"><b>f</b>Facebook</a>
@@ -332,7 +341,8 @@ def build_home(items):
 
 def build_sitemaps(items):
     now = datetime.datetime.now(datetime.timezone.utc)
-    urls = [f"<url><loc>{SITE}/</loc><lastmod>{now.date().isoformat()}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>"]
+    urls = [f"<url><loc>{SITE}/</loc><lastmod>{now.date().isoformat()}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>",
+            f"<url><loc>{SITE}/afisha/</loc><lastmod>{now.date().isoformat()}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>"]
     for it in items:
         if it['thin']:
             continue
@@ -382,6 +392,115 @@ def build_assets():
         im.save(m, 'JPEG', quality=74, optimize=True, progressive=True)
 
 
+AF_CSS = """
+.af{max-width:1120px;margin:0 auto;padding:0 20px 40px}
+.af h1{text-align:left;font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,5vw,48px);line-height:1.08;margin:26px 0 10px}
+.af .lead{font-size:18px;line-height:1.55;color:#444;max-width:760px;margin:0 0 8px}
+.af .upd{font-size:12px;color:#888;letter-spacing:.04em;margin:0 0 24px}
+.af h2{font-family:'Playfair Display',Georgia,serif;font-size:28px;margin:34px 0 16px;border-top:2px solid #111;padding-top:14px}
+.afg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.afc{display:flex;flex-direction:column;background:#fff;border:1px solid #e8e4dc;border-radius:14px;overflow:hidden}
+.afc .im{position:relative;aspect-ratio:600/412;background:#eee}
+.afc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.afc .tag{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:700 11px/1 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;color:#111}
+.afc .tag.hot{background:#f6c000}
+.afc .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.afc h3{font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.15;margin:0}
+.afc .mt{font-size:12.5px;color:#777;line-height:1.4}
+.afc p{font-size:14.5px;line-height:1.5;color:#333;margin:4px 0 6px;flex:1}
+.afc .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.afc .bt a{font:700 13.5px/1 var(--sans,system-ui);padding:11px 14px;border-radius:999px;text-decoration:none}
+.afc .buy{background:#111;color:#fff}
+.afc .rd{background:#f2efe8;color:#111}
+.af .note{font-size:12px;color:#888;margin-top:26px}
+"""
+
+_FILMS=None
+def fetch_films():
+    global _FILMS
+    if _FILMS is not None:
+        return _FILMS
+    url = (SB_URL + "/rest/v1/films?select=id,title,orig_title,year,genres,runtime,director,overview,poster_url,buy_url,"
+           "release_status,release_date,rerelease,imdb&release_status=in.(now,soon)")
+    req = urllib.request.Request(url, headers={'apikey': SB_KEY, 'Accept-Profile': 'cinema'})
+    try:
+        _FILMS = json.load(urllib.request.urlopen(req, timeout=60))
+    except Exception as e:
+        print('afisha: films fetch failed', e)
+        _FILMS = []
+    return _FILMS
+
+UK_MON = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']
+
+def build_afisha(items):
+    films = fetch_films()
+    if not films:
+        return
+    def rel(f):
+        keys = [k for k in {f['title'], (f['title'] or '').split(':')[0]} if k and len(k) > 3]
+        for it in items:
+            t = strip_tags(it['title'])
+            if not it['thin'] and any(f'«{k}' in t for k in keys):
+                return it
+        return None
+    def card(f):
+        g = ', '.join((f.get('genres') or [])[:3])
+        rt = f"{f['runtime']//60} год {f['runtime']%60:02d} хв" if f.get('runtime') else ''
+        meta = ' · '.join(x for x in [g, rt] if x)
+        sub = ' · '.join(x for x in [f.get('orig_title') or '', str(f['year']) if f.get('year') else ''] if x)
+        tag = ''
+        if f['release_status'] == 'soon' and f.get('release_date'):
+            d = datetime.date.fromisoformat(f['release_date'])
+            tag = f'<span class="tag hot">З {d.day} {UK_MON[d.month-1]}</span>'
+        elif f.get('rerelease'):
+            tag = '<span class="tag">Повторний прокат</span>'
+        img = ('/' + f['poster_url'].lstrip('/')) if f.get('poster_url') and not f['poster_url'].startswith('http') else (f.get('poster_url') or '')
+        a = rel(f)
+        btn = (f'<a class="buy" href="{esc(f["buy_url"])}" target="_blank" rel="noopener">Купити квиток</a>' if f.get('buy_url') else '')
+        btn += (f'<a class="rd" href="/a/{a["slug"]}/">Читати в журналі</a>' if a else '')
+        return (f'<div class="afc"><div class="im">' + (f'<img src="{esc(img)}" alt="«{esc(f["title"])}», постер" loading="lazy" width="600" height="412">' if img else '') +
+                f'{tag}</div><div class="tx"><h3>{esc(f["title"])}</h3><div class="mt">{esc(sub)}</div><div class="mt">{esc(meta)}</div>'
+                + (f'<div class="mt">Режисер: {esc(f["director"])}</div>' if f.get('director') else '') +
+                f'<p>{esc(f.get("overview") or "")}</p><div class="bt">{btn}</div></div></div>')
+    now = sorted([f for f in films if f['release_status'] == 'now'], key=lambda f: (bool(f.get('rerelease')), -(f.get('year') or 0), f['title']))
+    soon = sorted([f for f in films if f['release_status'] == 'soon'], key=lambda f: f.get('release_date') or '9999')
+    today = datetime.date.today()
+    title = "Афіша кіно в Україні: що йде в кінотеатрах зараз"
+    desc = f"Що подивитися в кіно: {len(now)} фільмів у прокаті України і найближчі прем'єри. Опис, жанр, тривалість і квитки. Оновлюється щодня."
+    url = SITE + '/afisha/'
+    ld = {"@context": "https://schema.org", "@type": "ItemList", "name": title, "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "item": {"@type": "Movie", "name": f['title'],
+         **({"image": SITE + '/' + f['poster_url'].lstrip('/')} if f.get('poster_url') else {}),
+         **({"director": {"@type": "Person", "name": f['director']}} if f.get('director') else {}),
+         **({"description": f['overview']} if f.get('overview') else {})}} for i, f in enumerate(now + soon)]}
+    og = f'<meta property="og:image" content="{SITE}/{now[0]["poster_url"]}">' if now and now[0].get('poster_url') else ''
+    pg = f"""<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(title)} | {SITE_NAME}</title><meta name="description" content="{esc(desc)}">
+<meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}">{og}
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#ffffff">
+{FONTS}<style>{CSS}{AF_CSS}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head><body>
+<header class="top"><div class="in"><a href="https://cinema.ua/" aria-label="Cinema UA"><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA" width="208" height="24"></a>
+<nav><a href="/">Журнал</a><a href="/afisha/">Афіша</a></nav></div></header>
+<div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
+<main class="af"><h1>Афіша: що йде в кіно зараз</h1>
+<p class="lead">Усі фільми, які зараз показують у кінотеатрах України, і найближчі прем'єри. До кожного фільму короткий опис, жанр, тривалість і пряме посилання на квитки.</p>
+<p class="upd">Оновлено {today.day} {UK_MON[today.month-1]} {today.year} · {len(now)} фільмів у прокаті</p>
+<h2>Зараз у кіно</h2><div class="afg">{''.join(card(f) for f in now)}</div>
+{f'<h2>Скоро в кіно</h2><div class="afg">{"".join(card(f) for f in soon)}</div>' if soon else ''}
+<p class="note">Репертуар за даними мережі кінотеатрів Multiplex, постери і описи: пресматеріали прокатників. Розклад сеансів і ціни дивіться на сайті кінотеатру.</p>
+</main>
+<footer><b>Cinema UA · Journal</b><span>© Cinema UA, Київ, {today.year}</span></footer>
+</body></html>"""
+    d = os.path.join(ROOT, 'afisha'); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(pg)
+    print(f"afisha: {len(now)} now, {len(soon)} soon")
+
+
 def main():
     build_assets()
     items = collect()
@@ -392,6 +511,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(it, items))
     build_home(items)
+    build_afisha(items)
     n_news = build_sitemaps(items)
     print(f"articles: {len(items)}, news-sitemap: {n_news}")
     fallen=[i for i in items if i.get('law')!='A' and not i['thin']]
