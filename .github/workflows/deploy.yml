@@ -68,6 +68,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           port: 21
+          timeout: 120000
           server-dir: ${{ vars.FTP_SERVER_DIR || (github.ref_name == 'main' && 'journal.cinema.ua/' || 'dev.journal.cinema.ua/') }}
           state-name: .ftp-deploy-sync-state.json
           exclude: |
