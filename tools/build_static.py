@@ -96,6 +96,75 @@ def strip_tags(t):
     return re.sub(r'<[^>]+>', '', t or '')
 
 
+# ===== SEO helpers (Dec 2026) =====
+_TR = {'а':'a','б':'b','в':'v','г':'h','ґ':'g','д':'d','е':'e','є':'ie','ж':'zh','з':'z','и':'y','і':'i','ї':'i','й':'i',
+       'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch',
+       'ш':'sh','щ':'shch','ь':'','ю':'iu','я':'ia','ъ':'','ы':'y','э':'e','ё':'io',"'":'','ʼ':'','’':''}
+_STOP = {'i','ta','v','u','z','iz','na','do','za','pro','dlia','vid','yak','shcho','a','the','of','and'}
+
+def translit_slug(title, max_words=7):
+    """Readable Latin slug from a Ukrainian headline (KMU 2010 style)."""
+    t = strip_tags(title or '').lower()
+    t = ''.join(_TR.get(ch, ch) for ch in t)
+    words = [w for w in re.split(r'[^a-z0-9]+', t) if w]
+    keep = [w for w in words if w not in _STOP and len(w) > 1] or words
+    return '-'.join(keep[:max_words])[:80].strip('-') or 'stattia'
+
+ROBOT_SLUG = re.compile(r'^cu-news-\d{8}-\d+$')
+SLUG_REDIRECTS = {}   # old slug -> new slug, written to .htaccess as 301
+
+IMG_DIR = os.path.join('journal', 'press', 'auto')
+
+def localize_img(url, key):
+    """Copy a remote image to our own host (journal/press/auto/<key>.jpg), max 1600px wide.
+    Returns a site-relative path, or the original URL if the download fails."""
+    if not url or not url.startswith('http') or url.startswith(SITE):
+        return url
+    rel = os.path.join(IMG_DIR, key + '.jpg')
+    path = os.path.join(ROOT, rel)
+    if os.path.exists(path):
+        return '/' + rel.replace(os.sep, '/')
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; CinemaUAJournalBot/1.0)'})
+        data = urllib.request.urlopen(req, timeout=30).read(15_000_000)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            from PIL import Image
+            import io
+            im = Image.open(io.BytesIO(data)).convert('RGB')
+            if im.width > 1600:
+                im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
+            im.save(path, 'JPEG', quality=82, optimize=True, progressive=True)
+        except ImportError:
+            if not data[:3] == b'\xff\xd8\xff':
+                return url
+            open(path, 'wb').write(data)
+        return '/' + rel.replace(os.sep, '/')
+    except Exception as e:
+        print('image localize failed', key, url, e)
+        return url
+
+def localize_body(body, slug):
+    out, n = [], 0
+    for p in body:
+        p = str(p)
+        if '<img' in p and 'src="http' in p:
+            def _sub(m):
+                nonlocal n
+                n += 1
+                return 'src="' + localize_img(m.group(1), f"{slug}-{n}") + '"'
+            p = re.sub(r'src="(https?://[^"]+)"', _sub, p)
+        out.append(p)
+    return out
+
+def cut_headline(t, limit=110):
+    t = strip_tags(t)
+    if len(t) <= limit:
+        return t
+    cut = t[:limit].rsplit(' ', 1)[0].rstrip(' ,:;—-')
+    return cut + '…'
+
+
 def abs_url(u):
     if not u:
         return None
@@ -140,9 +209,21 @@ def collect():
             continue
         seen.add(norm(r['title']))
         body = r['body'] if isinstance(r['body'], list) else ([str(r['body'])] if r['body'] else [])
-        items.append(dict(site_id=900000 + int(r['id']), slug=r['slug'], sec=r.get('section'), title=r['title'], dek=r.get('dek') or r.get('excerpt') or '',
+        items.append(dict(site_id=900000 + int(r['id']), slug=r['slug'], db_slug=r['slug'], sec=r.get('section'), title=r['title'], dek=r.get('dek') or r.get('excerpt') or '',
                           body=body, hero=r.get('hero_url'), tall=False, credit=r.get('credit'), imdb=r.get('imdb'), dt=parse_dt(r.get('published_at'))))
+    taken = {it['slug'] for it in items}
     for it in items:
+        if ROBOT_SLUG.match(it['slug'] or ''):
+            new = translit_slug(it['title'])
+            while new in taken:
+                new += '-' + (it['dt'].strftime('%Y%m%d') if it['dt'] else 'n')
+            taken.add(new)
+            SLUG_REDIRECTS[it['slug']] = new
+            it['slug'] = new
+    for it in items:
+        if not (it['slug'].startswith('cu-seed')):
+            it['hero'] = localize_img(it['hero'], it['slug'] + '-hero')
+            it['body'] = localize_body(it['body'], it['slug'])
         it['poster'] = films.get(it['imdb']) if it['imdb'] else None
         it['image'] = abs_url(it['hero']) or it['poster']
         it['law'] = hero_law(it)
@@ -260,7 +341,7 @@ def article_page(it, items):
     pub = it['dt'].isoformat() if it['dt'] else None
     ld = {
         "@context": "https://schema.org", "@type": "NewsArticle",
-        "headline": title[:110], "description": desc,
+        "headline": cut_headline(title), "description": desc,
         "mainEntityOfPage": {"@type": "WebPage", "@id": it['url']},
         "datePublished": pub, "dateModified": pub, "inLanguage": "uk",
         "articleSection": sec_label(it['sec']),
@@ -375,9 +456,25 @@ def build_home(items):
     arch = ''.join(f'<li><a href="/a/{x["slug"]}/">{esc(strip_tags(x["title"]))}</a></li>' for x in latest)
     s = s.replace('</body>', '<nav class="cu-arch" aria-label="Останні статті журналу" style="max-width:1120px;margin:40px auto 30px;padding:0 20px;font-family:var(--sans,system-ui);font-size:14px;line-height:1.5"><h2 style="font-family:Georgia,serif;font-size:22px;margin:0 0 12px">Останні статті</h2><ul style="columns:2 320px;column-gap:32px;padding-left:18px;margin:0">' + arch + '</ul><p style="margin:14px 0 0"><a href="/afisha/">Афіша: що йде в кіно зараз →</a></p><p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px">' + ''.join(f'<a href="/rubryka/{rub_slug(r)}/">{esc(sec_label(r))}</a>' for r in RUB_ORDER) + '<a href="/pro-redaktsiiu/">Про редакцію</a><a href="/redaktsiina-polityka/">Редакційна політика</a><a href="/kontakty/">Контакти</a><a href="/rss.xml">RSS</a></p></nav>\n</body>', 1)
     # speed: ship published DB articles inside the page (no wait for Supabase on first paint)
-    rows = [dict(r, is_ai=True) for r in fetch_db()][:300]
+    local = {it.get('db_slug') or it['slug']: it for it in items}
+    rows = []
+    for r in fetch_db()[:60]:   # the rest is loaded by cuLoadArticles() when the journal view opens
+        r = dict(r, is_ai=True)
+        it = local.get(r['slug'])
+        if it:
+            r['hero_url'] = it['hero']
+            r['body'] = it['body']
+            r['slug'] = it['slug']
+        rows.append(r)
     inline = '<script>window.CU_DB_ROWS=' + json.dumps(rows, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
     s = s.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', inline + '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', 1)
+    # one real H1 on the home page: section titles of the app become H2 (same look)
+    s = re.sub(r'<h1 class="(vh|quizh|cmp-t)">(.*?)</h1>', r'<h2 class="\1">\2</h2>', s, flags=re.S)
+    s = s.replace('h1.vh{', 'h1.vh,h2.vh{', 1)
+    s = s.replace('<noscript><div style="max-width:900px;margin:30px auto;padding:0 20px;font-family:Georgia,serif"><h1>Cinema UA Journal</h1>',
+                  '<noscript><div style="max-width:900px;margin:30px auto;padding:0 20px;font-family:Georgia,serif"><h2>Останні статті</h2>', 1)
+    s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0">'
+               + esc(HOME_TITLE) + '</h1>', s, count=1)
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(s)
 
 
@@ -682,6 +779,23 @@ def build_rss(items):
     open(os.path.join(ROOT, 'rss.xml'), 'w', encoding='utf-8').write(rss)
 
 
+def write_redirects():
+    """301 from old robot slugs (/a/cu-news-.../) to readable ones. Managed block in .htaccess."""
+    p = os.path.join(ROOT, '.htaccess')
+    s = open(p, encoding='utf-8').read()
+    s = re.sub(r'\n# BEGIN slug-redirects.*?# END slug-redirects\n', '\n', s, flags=re.S)
+    if SLUG_REDIRECTS:
+        lines = ''.join(f'RewriteRule ^a/{re.escape(o)}/?$ /a/{n}/ [R=301,L]\n' for o, n in sorted(SLUG_REDIRECTS.items()))
+        block = '# BEGIN slug-redirects (generated by tools/build_static.py)\n' + lines + '# END slug-redirects\n'
+        s = s.replace('RewriteRule ^club/?$', block + 'RewriteRule ^club/?$', 1)
+    open(p, 'w', encoding='utf-8').write(s)
+    for o in SLUG_REDIRECTS:   # drop the old static copies so only the 301 answers
+        d = os.path.join(ROOT, 'a', o)
+        if os.path.isdir(d):
+            import shutil
+            shutil.rmtree(d)
+
+
 def main():
     build_assets()
     items = collect()
@@ -696,6 +810,7 @@ def main():
     global EXTRA_URLS
     EXTRA_URLS = ['/rubryka/' + r + '/' for r in build_rubrics(items)] + build_info_pages() + build_authors(items)
     build_rss(items)
+    write_redirects()
     n_news = build_sitemaps(items)
     print(f"articles: {len(items)}, news-sitemap: {n_news}")
     fallen=[i for i in items if i.get('law')!='A' and not i['thin']]
