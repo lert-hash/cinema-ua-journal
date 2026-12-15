@@ -162,7 +162,7 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .top{display:none} /* 12.12: one logo only, the masthead */
 .mast{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}.fback{display:none}@media (max-width:760px){.fback{display:inline-flex;align-items:center;gap:8px;position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;height:52px;padding:0 22px 0 18px;border-radius:999px;background:rgba(20,20,20,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border:1px solid rgba(255,255,255,.14);color:#fff;font:700 16px var(--sans,system-ui);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.30)}}
-.mast .hm{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:20px;text-decoration:none;color:var(--ink)}
+.mast .hm{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:20px;text-decoration:none;color:var(--ink)}.fbk{display:none}@media(max-width:760px){.mast .hm{display:none}.fbk{display:flex;align-items:center;justify-content:center;position:fixed;top:auto;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);transform:none;width:76px;height:76px;z-index:120;font-size:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.fbk::before{content:"";position:absolute;left:9px;top:9px;width:58px;height:58px;border-radius:50%;background:rgba(245,245,245,.72);border:1px solid rgba(0,0,0,.10);box-shadow:0 6px 22px rgba(0,0,0,.18);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-sizing:border-box}.fbk::after{content:"";position:relative;width:13px;height:13px;border-left:2.6px solid #111;border-bottom:2.6px solid #111;border-radius:1.5px;transform:translateX(3px) rotate(45deg)}.fbk:active::before{transform:scale(.92);background:rgba(255,255,255,.9)}body{padding-bottom:84px}}
 .allbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;text-decoration:none}
 .top .in{max-width:1180px;margin:0 auto;width:100%;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
 .top img{height:22px;display:block}
@@ -327,7 +327,7 @@ def article_page(it, items):
 </head><body>
 <header class="top"><div class="in"><a href="https://cinema.ua/" aria-label="Cinema UA"><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA" width="208" height="24"></a>
 <nav><a href="/" >Журнал</a><a href="/afisha/">Афіша</a><a class="hide-m" href="https://cinema.ua/">Про компанію</a></nav></div></header>
-<div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
+<a class="fbk" href="/" aria-label="Назад" onclick="return !(document.referrer.indexOf(location.host)>-1&&history.length>1&&(history.back(),1))"></a><div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
 {hero}
 <article>
 <a class="k" href="/rubryka/{rub_slug(it['sec'])}/">{esc(sec_label(it['sec']))}</a>
@@ -530,7 +530,7 @@ def build_afisha(items):
 </head><body>
 <header class="top"><div class="in"><a href="https://cinema.ua/" aria-label="Cinema UA"><img src="/icons/cinema-ua-logo.svg" alt="Cinema UA" width="208" height="24"></a>
 <nav><a href="/">Журнал</a><a href="/afisha/">Афіша</a></nav></div></header>
-<div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
+<a class="fbk" href="/" aria-label="Назад" onclick="return !(document.referrer.indexOf(location.host)>-1&&history.length>1&&(history.back(),1))"></a><div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
 <main class="af"><h1>Афіша: що йде в кіно зараз</h1>
 <p class="lead">Усі фільми, які зараз показують у кінотеатрах України, і найближчі прем'єри. До кожного фільму короткий опис, жанр, тривалість і пряме посилання на квитки.</p>
 <p class="upd">Оновлено {today.day} {UK_MON[today.month-1]} {today.year} · {len(now)} фільмів у прокаті</p>
@@ -568,7 +568,7 @@ def simple_page(path, title, desc, inner, ld=None, robots="index,follow,max-imag
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#ffffff">
 {FONTS}<style>{CSS}{FOOT_CSS}.pg{{max-width:1100px;margin:0 auto;padding:0 20px 30px}}.pg h1{{text-align:left;margin:26px 0 12px}}.pg .lead{{font-family:var(--read);font-size:19px;line-height:1.6;color:var(--ink2);max-width:780px;margin:0 0 24px}}.pg .txt{{font-family:var(--read);font-size:18px;line-height:1.7;max-width:760px}}.pg .txt h2{{font-family:var(--serif);font-size:24px;margin:28px 0 8px}}</style>
 {lds}</head><body>
-<div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
+<a class="fbk" href="/" aria-label="Назад" onclick="return !(document.referrer.indexOf(location.host)>-1&&history.length>1&&(history.back(),1))"></a><div class="mast"><a class="hm" href="/" aria-label="На головну журналу">←</a><div class="eb">Український кіножурнал · щодня</div><a class="lg" href="/">CINEMA <i>UA</i> JOURNAL</a></div>
 <main class="pg">{inner}</main>
 {footer_html()}
 </body></html>"""
