@@ -5,7 +5,7 @@ Builds a real HTML page for every published article (/a/<slug>/), the journal
 home (index.html = SPA + proper SEO head), sitemap.xml, news-sitemap.xml and
 robots.txt. Run from the repo root:  python3 tools/build_static.py
 """
-import json, os, re, html, subprocess, datetime, urllib.request
+import json, os, re, html, subprocess, datetime, urllib.request, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://journal.cinema.ua"
@@ -396,8 +396,9 @@ def article_page(it, items):
             continue
         if f'«{f["title"]}'.lower() in title.lower():
             lab = 'Іде в кіно' if f['release_status'] == 'now' else 'Скоро в кіно'
-            tix = (f'<a class="tix" href="{esc(f["buy_url"])}" target="_blank" rel="noopener"><span>{lab}</span>'
-                   f'<b>Купити квиток на «{esc(f["title"])}» →</b></a>')
+            pst = ('/' + f['poster_url'].lstrip('/')) if f.get('poster_url') and not f['poster_url'].startswith('http') else (f.get('poster_url') or '')
+            tix = (f'<a class="tix" href="{esc(f["buy_url"])}" target="_blank" rel="noopener" data-tix="{f["id"]}" data-title="{esc(f["title"])}" data-poster="{esc(pst)}"><span>{lab}</span>'
+                   f'<b>Сеанси і квитки на «{esc(f["title"])}» →</b></a><script src="/journal/tix.js" defer></script>')
             break
     og_img = f'<meta property="og:image" content="{esc(img)}"><meta name="twitter:image" content="{esc(img)}">' if img else ''
     return f"""<!DOCTYPE html>
@@ -607,7 +608,7 @@ def build_afisha(items):
             tag = '<span class="tag">Повторний прокат</span>'
         img = ('/' + f['poster_url'].lstrip('/')) if f.get('poster_url') and not f['poster_url'].startswith('http') else (f.get('poster_url') or '')
         a = rel(f)
-        btn = (f'<a class="buy" href="{esc(f["buy_url"])}" target="_blank" rel="noopener">Купити квиток</a>' if f.get('buy_url') else '')
+        btn = (f'<a class="buy" href="{esc(f["buy_url"])}" target="_blank" rel="noopener"' + ('' if f.get('rerelease') else f' data-tix="{f["id"]}" data-title="{esc(f["title"])}" data-poster="{esc(img)}"') + '>Купити квиток</a>' if f.get('buy_url') else '')
         btn += (f'<a class="rd" href="/a/{a["slug"]}/">Читати в журналі</a>' if a else '')
         return (f'<div class="afc"><div class="im">' + (f'<img src="{esc(img)}" alt="«{esc(f["title"])}», постер" loading="lazy" width="600" height="412">' if img else '') +
                 f'{tag}</div><div class="tx"><h3>{esc(f["title"])}</h3><div class="mt">{esc(sub)}</div><div class="mt">{esc(meta)}</div>'
@@ -646,6 +647,7 @@ def build_afisha(items):
 <p class="note">Репертуар за даними мережі кінотеатрів Multiplex, постери і описи: пресматеріали прокатників. Розклад сеансів і ціни дивіться на сайті кінотеатру.</p>
 </main>
 <footer><b>Cinema UA · Journal</b><span>© Cinema UA, Київ, {today.year}</span></footer>
+<script src="/journal/tix.js" defer></script>
 </body></html>"""
     d = os.path.join(ROOT, 'afisha'); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(pg)
@@ -817,6 +819,19 @@ def main():
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(it, items))
     build_home(items)
     build_afisha(items)
+    # Квиткова шторка: сеанси всіх мереж (оновлюємо, якщо дані старші за 100 хвилин)
+    try:
+        import subprocess
+        idx = os.path.join(ROOT, 'journal', 'sessions', 'index.json')
+        stale = True
+        if os.path.exists(idx):
+            upd = json.load(open(idx, encoding='utf-8')).get('updated', '')
+            kyiv_now = datetime.datetime.utcnow() + datetime.timedelta(hours=2)
+            stale = not upd or (kyiv_now - datetime.datetime.fromisoformat(upd)).total_seconds() > 6000
+        if os.environ.get('CU_SESSIONS') == '1' or (stale and os.environ.get('CU_SESSIONS') != '0'):
+            subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sessions.py')], timeout=1500, check=False)
+    except Exception as e:
+        print('sessions skipped:', e)
     global EXTRA_URLS
     EXTRA_URLS = ['/rubryka/' + r + '/' for r in build_rubrics(items)] + build_info_pages() + build_authors(items)
     build_rss(items)

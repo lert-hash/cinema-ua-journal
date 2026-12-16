@@ -55,7 +55,7 @@ jobs:
         run: |
           git config user.name  "cinema-ua-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A a afisha avtor rubryka pro-redaktsiiu redaktsiina-polityka kontakty rss.xml index.html sitemap.xml news-sitemap.xml robots.txt journal/slugs.json journal/press/auto .htaccess
+          git add -A a afisha journal/sessions avtor rubryka pro-redaktsiiu redaktsiina-polityka kontakty rss.xml index.html sitemap.xml news-sitemap.xml robots.txt journal/slugs.json
           if git diff --cached --quiet; then
             echo "No changes in static pages"
           else
