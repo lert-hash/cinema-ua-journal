@@ -174,6 +174,16 @@ def abs_url(u):
 
 
 
+def card_img(u):
+    """Cards are ~360px wide: serve the 960px .m.jpg copy instead of the full hero when it exists."""
+    p = (u or '').replace(SITE + '/', '', 1)
+    if p.endswith('.jpg') and not p.endswith('.m.jpg') and not p.startswith('http'):
+        m = p[:-4] + '.m.jpg'
+        if os.path.exists(os.path.join(ROOT, m)):
+            return SITE + '/' + m
+    return u
+
+
 # ===== HERO LAW =====
 # A: every article hero is a landscape still (w/h >= 1.5, width >= 1200). Always look for this first.
 # B: only a poster exists -> compact "poster card" layout (blurred poster band + sharp poster), never a giant poster.
@@ -376,7 +386,7 @@ def article_page(it, items):
     _pool = [x for x in items if x is not it and not x['thin'] and x['image']]
     more = ([x for x in _pool if rub_slug(x['sec']) == rub_slug(it['sec'])][:4] + [x for x in _pool if rub_slug(x['sec']) != rub_slug(it['sec'])])[:6]
     cards = ''.join(
-        f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(x["image"])}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
+        f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(card_img(x["image"]))}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
         f'</div><div class="s">{esc(sec_label(x["sec"]))}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>' for x in more)
     date_h = uk_date(it['dt']) if it['dt'] else ''
     tix = ''
@@ -676,7 +686,7 @@ def simple_page(path, title, desc, inner, ld=None, robots="index,follow,max-imag
 
 def card_html(x):
     return (f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' +
-            (f'<img src="{esc(x["image"])}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
+            (f'<img src="{esc(card_img(x["image"]))}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
             f'</div><div class="s">{esc(uk_date(x["dt"])) if x["dt"] else ""}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>')
 
 
