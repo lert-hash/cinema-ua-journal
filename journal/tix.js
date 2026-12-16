@@ -85,7 +85,8 @@
     cr.style.display = '';
     cities.forEach(function (c) { var b = el('button', 'cut-ch' + (c === st.city ? ' on' : ''), esc(c)); b.setAttribute('data-city', c); cr.appendChild(b); });
     var list = d.cities[st.city], days = {};
-    list.forEach(function (x) { Object.keys(x.days).forEach(function (k) { days[k] = 1; }); });
+    var now = new Date(), todayIso = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    list.forEach(function (x) { Object.keys(x.days).forEach(function (k) { if (k > todayIso || (k === todayIso && x.days[k].some(function (s) { return s.t >= hm; }))) days[k] = 1; }); });
     var dk = Object.keys(days).sort();
     if (dk.length) {
       if (!st.day || dk.indexOf(st.day) < 0) st.day = dk[0];
@@ -94,7 +95,10 @@
     }
     var h2 = '', anyT = false;
     list.forEach(function (x) {
-      var ts = x.days[st.day] || [];
+      var ts = (x.days[st.day] || []).filter(function (s) {
+        var n = new Date(), today = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+        return st.day !== today || s.t >= ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
+      });
       if (Object.keys(x.days).length && !ts.length) return;
       h2 += '<div class="cut-cn"><div class="ch">' + esc(x.chain) + '</div><div class="nm">' + esc(x.name.replace(/^Планета Кіно · /, '')) + '</div><div class="ad">' + esc(x.addr) + '</div>';
       if (ts.length) {
