@@ -53,7 +53,7 @@ def fetch_db():
     global _DB_CACHE
     if _DB_CACHE is not None:
         return _DB_CACHE
-    url = (SB_URL + "/rest/v1/articles?select=id,slug,section,title,dek,excerpt,body,hero_url,credit,imdb,published_at"
+    url = (SB_URL + "/rest/v1/articles?select=id,slug,section,title,dek,excerpt,body,hero_url,credit,imdb,is_ai,published_at"
            "&status=eq.published&order=published_at.desc&limit=1000")
     req = urllib.request.Request(url, headers={'apikey': SB_KEY, 'Accept-Profile': 'cinema'})
     _DB_CACHE = json.load(urllib.request.urlopen(req, timeout=60))
@@ -211,7 +211,7 @@ def collect():
     seen = set()
     for a in fetch_seeds():
         dt = parse_dt(SEED_DATES[a['id']] + 'T10:00:00+02:00')
-        items.append(dict(site_id=a['id'], slug=SEED_SLUGS[a['id']], sec=a.get('sec'), title=a['title'], dek=a.get('dek') or a.get('ex') or '',
+        items.append(dict(site_id=a['id'], ai=a.get('ai', True) is not False, slug=SEED_SLUGS[a['id']], sec=a.get('sec'), title=a['title'], dek=a.get('dek') or a.get('ex') or '',
                           body=a.get('body') or [], hero=a.get('heroUrl'), tall=bool(a.get('heroTall')), credit=a.get('credit'), imdb=a.get('imdb'), dt=dt))
         seen.add(norm(a['title']))
     for r in fetch_db():
@@ -219,7 +219,7 @@ def collect():
             continue
         seen.add(norm(r['title']))
         body = r['body'] if isinstance(r['body'], list) else ([str(r['body'])] if r['body'] else [])
-        items.append(dict(site_id=900000 + int(r['id']), slug=r['slug'], db_slug=r['slug'], sec=r.get('section'), title=r['title'], dek=r.get('dek') or r.get('excerpt') or '',
+        items.append(dict(site_id=900000 + int(r['id']), ai=r.get('is_ai', True) is not False, slug=r['slug'], db_slug=r['slug'], sec=r.get('section'), title=r['title'], dek=r.get('dek') or r.get('excerpt') or '',
                           body=body, hero=r.get('hero_url'), tall=False, credit=r.get('credit'), imdb=r.get('imdb'), dt=parse_dt(r.get('published_at'))))
     taken = {it['slug'] for it in items}
     for it in items:
@@ -324,9 +324,13 @@ AUTHORS = {
     "valeriia-didenko": {"name": "Валерія Діденко", "role": "Авторка", "about": "Авторка Cinema UA Journal. Пише про українське кіно: прем'єри, фестивалі, нові фільми українських режисерів і їхній шлях у світі.", "rubs": ["Ukrainian Cinema"]},
     "vita-zyma": {"name": "Віта Зима", "role": "Авторка", "about": "Авторка Cinema UA Journal. Пише про голлівудські прем'єри, зірок і найгучніші новини кіно.", "rubs": ["Entertainment", "Зірки"]},
     "volodymyr-kokhnovych": {"name": "Володимир Кохнович", "role": "Автор", "about": "Автор Cinema UA Journal. Пише про кінофестивалі, нагороди і кіноіндустрію.", "rubs": ["Festivals & Awards", "Industry"]},
+    # Articles prepared with AI tools (is_ai) are signed by the newsroom, not by a person (Google News transparency).
+    "redaktsiia": {"name": "Редакція Cinema UA Journal", "role": "Редакція", "about": "Матеріали, підготовлені редакцією Cinema UA Journal з використанням інструментів штучного інтелекту і перевірені за відкритими джерелами. Як ми працюємо, описано в редакційній політиці.", "rubs": ["Що подивитися", "Entertainment", "Ukrainian Cinema", "Festivals & Awards", "Industry", "Technology", "Рецензії", "Зірки"], "org": True},
 }
 
 def author_of(it):
+    if it.get('ai', True):
+        return "redaktsiia"
     a = it.get('author')
     if a in AUTHORS:
         return a
@@ -335,12 +339,15 @@ def author_of(it):
             return k
     rs = rub_slug(it['sec'])
     for k, v in AUTHORS.items():
-        if rs in [rub_slug(r) for r in v['rubs']]:
+        if not v.get('org') and rs in [rub_slug(r) for r in v['rubs']]:
             return k
     return "vova-lert"
 
 def person_ld(k):
     v = AUTHORS[k]
+    if v.get('org'):
+        return {"@type": "Organization", "name": v['name'], "url": f"{SITE}/avtor/{k}/",
+                "parentOrganization": {"@type": "Organization", "name": "Cinema UA", "url": "https://cinema.ua/"}}
     return {"@type": "Person", "name": v['name'], "url": f"{SITE}/avtor/{k}/", "jobTitle": v['role'], "worksFor": {"@type": "Organization", "name": "Cinema UA", "url": "https://cinema.ua/"}}
 
 
@@ -731,7 +738,7 @@ INFO_PAGES = {
 <p><b>Cinema UA Journal</b> це щоденний український кіножурнал кінокомпанії Cinema UA. Ми розповідаємо про головне зі світу кіно українською мовою: новини Голлівуду і українського кіно, прем'єри і дати виходу, фестивалі і нагороди, кінотехнології, а також добірки «Що подивитися» на будь-який настрій.</p>
 <h2>Хто ми</h2><p>Cinema UA це українська кінокомпанія з Києва. Ми самі знімаємо кіно, тому пишемо про нього зсередини: як знімали, на що, хто працював за камерою і чому фільм вийшов саме таким.</p>
 <h2>Що ми робимо</h2><p>Щодня ми стежимо за провідними світовими і українськими кіновиданнями, перевіряємо факти щонайменше за двома джерелами і пишемо власні матеріали з контекстом і предисторією. Наприкінці кожної статті ми вказуємо джерела. Розділ «Афіша» щодня показує, що зараз іде в кінотеатрах України.</p>
-<h2>Редакція</h2>"""+''.join(f'<p><a href="/avtor/{k}/"><b>{v["name"]}</b></a>. {v["role"]}. {v["about"].split(". ",1)[1]}</p>' for k, v in AUTHORS.items())+"""
+<h2>Редакція</h2>"""+''.join(f'<p><a href="/avtor/{k}/"><b>{v["name"]}</b></a>. {v["role"]}. {v["about"].split(". ",1)[1]}</p>' for k, v in AUTHORS.items() if not v.get('org'))+"""
 <h2>Наші принципи</h2><p>Тільки перевірені факти, справжні цитати з атрибуцією, чутки ми позначаємо як чутки. Як ми працюємо з джерелами, ілюстраціями і технологіями, описано в <a href="/redaktsiina-polityka/">редакційній політиці</a>.</p>
 <p>Зв'язатися з редакцією: <a href="mailto:contact@cinema.ua">contact@cinema.ua</a>.</p></div>"""),
     "/redaktsiina-polityka/": ("Редакційна політика", "Як Cinema UA Journal перевіряє факти, працює з джерелами, ілюстраціями, виправленнями і технологіями штучного інтелекту.",
@@ -755,7 +762,7 @@ def build_info_pages():
            "publishingPrinciples": SITE + "/redaktsiina-polityka/", "correctionsPolicy": SITE + "/redaktsiina-polityka/",
            "verificationFactCheckingPolicy": SITE + "/redaktsiina-polityka/", "ethicsPolicy": SITE + "/redaktsiina-polityka/",
            "address": {"@type": "PostalAddress", "addressLocality": "Київ", "addressCountry": "UA"}, "email": "contact@cinema.ua",
-           "founder": person_ld("vova-lert"), "employee": [person_ld(k) for k in AUTHORS]}
+           "founder": person_ld("vova-lert"), "employee": [person_ld(k) for k in AUTHORS if not AUTHORS[k].get('org')]}
     for path, (title, desc, inner) in INFO_PAGES.items():
         simple_page(path, title, desc, inner, [org])
     return list(INFO_PAGES)
