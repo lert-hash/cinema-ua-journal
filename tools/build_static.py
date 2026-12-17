@@ -5,7 +5,7 @@ Builds a real HTML page for every published article (/a/<slug>/), the journal
 home (index.html = SPA + proper SEO head), sitemap.xml, news-sitemap.xml and
 robots.txt. Run from the repo root:  python3 tools/build_static.py
 """
-import json, os, re, html, subprocess, datetime, urllib.request, sys, time
+import hashlib, json, os, re, html, subprocess, datetime, urllib.request, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://journal.cinema.ua"
@@ -206,6 +206,32 @@ def hero_law(it):
     return 'B' if (h or it.get('poster')) else 'NONE'
 
 
+# ===== REAL "last modified" dates =====
+# a/modified.json keeps a content hash per article. When title, dek, body or hero change in the DB,
+# the next build stamps the article with the current time (schema dateModified, sitemap lastmod).
+# First sight of an article: modified = published.
+MOD_FILE = os.path.join('a', 'modified.json')
+
+def stamp_modified(items):
+    p = os.path.join(ROOT, MOD_FILE)
+    try:
+        led = json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        led = {}
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+    for it in items:
+        old = led.get(it['slug'])
+        if old and old.get('h') == it['hash']:
+            m = parse_dt(old.get('m'))
+        else:
+            m = now if old else it['dt']
+            led[it['slug']] = {'h': it['hash'], 'm': m.isoformat() if m else None}
+        if m and it['dt'] and m < it['dt']:
+            m = it['dt']
+        it['mod'] = m or it['dt']
+    json.dump(led, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+
+
 def collect():
     films = json.load(open(os.path.join(ROOT, 'film-images.json'), encoding='utf-8'))
     items = []
@@ -232,6 +258,7 @@ def collect():
             SLUG_REDIRECTS[it['slug']] = new
             it['slug'] = new
     for it in items:
+        it['hash'] = hashlib.sha1(json.dumps([it['title'], it['dek'], it['body'], it['hero']], ensure_ascii=False).encode('utf-8')).hexdigest()[:12]
         if not (it['slug'].startswith('cu-seed')):
             it['hero'] = localize_img(it['hero'], it['slug'] + '-hero')
             it['body'] = localize_body(it['body'], it['slug'])
@@ -357,11 +384,12 @@ def article_page(it, items):
     desc = strip_tags(it['dek'])[:300] or title
     img = it['image']
     pub = it['dt'].isoformat() if it['dt'] else None
+    mod = it['mod'].isoformat() if it.get('mod') else pub
     ld = {
         "@context": "https://schema.org", "@type": "NewsArticle",
         "headline": cut_headline(title), "description": desc,
         "mainEntityOfPage": {"@type": "WebPage", "@id": it['url']},
-        "datePublished": pub, "dateModified": pub, "inLanguage": "uk",
+        "datePublished": pub, "dateModified": mod, "inLanguage": "uk",
         "articleSection": sec_label(it['sec']),
         "author": person_ld(author_of(it)),
         "publisher": {"@type": "Organization", "name": "Cinema UA", "url": "https://cinema.ua/",
@@ -397,6 +425,8 @@ def article_page(it, items):
         f'<a class="card" href="/a/{x["slug"]}/"><div class="im">' + (f'<img src="{esc(card_img(x["image"]))}" alt="{esc(strip_tags(x["title"]))}" loading="lazy" width="600" height="400">' if x['image'] else '') +
         f'</div><div class="s">{esc(sec_label(x["sec"]))}</div><h3>{esc(strip_tags(x["title"]))}</h3></a>' for x in more)
     date_h = uk_date(it['dt']) if it['dt'] else ''
+    upd_h = (f'<time datetime="{mod}">Оновлено {uk_date(it["mod"])}</time>'
+             if it.get('mod') and it['dt'] and it['mod'].date() > it['dt'].date() else '')
     tix = ''
     banner = ('<div class="cu-banner" role="img" aria-label="«Брудний Ангел», режисер Вова Лерт. Тільки в кінотеатрах з 7 січня" style="margin:22px 0;border-radius:12px;overflow:hidden;background:#0b0a08;aspect-ratio:3/1;line-height:0"><video src="/journal/banners/dirty-angel.mp4" poster="/journal/banners/dirty-angel.jpg" autoplay muted loop playsinline preload="metadata" width="1920" height="640" style="width:100%;height:100%;object-fit:cover;display:block"></video></div>') if it.get('sec') == 'Що подивитися' else ''
     for f in (fetch_films() or []):
@@ -418,7 +448,7 @@ def article_page(it, items):
 <meta property="og:type" content="article"><meta property="og:site_name" content="{SITE_NAME}"><meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{u}">
 {og_img}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}">
-{f'<meta property="article:published_time" content="{pub}">' if pub else ''}<meta property="article:section" content="{esc(sec_label(it['sec']))}">
+{f'<meta property="article:published_time" content="{pub}"><meta property="article:modified_time" content="{mod}">' if pub else ''}<meta property="article:section" content="{esc(sec_label(it['sec']))}">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#0b0a08">
 {FONTS}
 <style>{CSS}{FOOT_CSS}.tix{{display:flex;flex-direction:column;gap:4px;margin:18px 0 6px;padding:14px 18px;border-radius:14px;background:#111;color:#fff;text-decoration:none}}.tix span{{font:700 11px/1 var(--sans,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#f6c000}}.tix b{{font-size:16px}}</style>
@@ -433,7 +463,7 @@ def article_page(it, items):
 <a class="k" href="/rubryka/{rub_slug(it['sec'])}/">{esc(sec_label(it['sec']))}</a>
 <h1>{esc(title)}</h1>
 {f'<p class="dek">{esc(strip_tags(it["dek"]))}</p>' if it['dek'] else ''}
-<div class="by"><a href="/avtor/{author_of(it)}/" rel="author" style="color:inherit">{esc(AUTHORS[author_of(it)]['name'])}</a>{f'<time datetime="{pub}">{date_h}</time>' if pub else ''}<span>{it['rmin']} хв читання</span></div>
+<div class="by"><a href="/avtor/{author_of(it)}/" rel="author" style="color:inherit">{esc(AUTHORS[author_of(it)]['name'])}</a>{f'<time datetime="{pub}">{date_h}</time>' if pub else ''}{upd_h}<span>{it['rmin']} хв читання</span></div>
 {tix}{banner}<div class="body">{body}</div>
 <div class="end">◆ ◆ ◆</div>
 <div class="share"><h3>Поділитися</h3><div class="row">
@@ -505,7 +535,7 @@ def build_sitemaps(items):
     for it in items:
         if it['thin']:
             continue
-        lm = (it['dt'] or now).date().isoformat()
+        lm = (it.get('mod') or it['dt'] or now).date().isoformat()
         img = f"<image:image><image:loc>{esc(it['image'])}</image:loc></image:image>" if it['image'] else ''
         urls.append(f"<url><loc>{it['url']}</loc><lastmod>{lm}</lastmod>{img}</url>")
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(
@@ -828,6 +858,7 @@ def write_redirects():
 def main():
     build_assets()
     items = collect()
+    stamp_modified(items)
     adir = os.path.join(ROOT, 'a')
     os.makedirs(adir, exist_ok=True)
     for it in items:
