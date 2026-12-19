@@ -627,12 +627,17 @@ def build_afisha(items):
     if not films:
         return
     def rel(f):
-        keys = [k for k in {f['title'], (f['title'] or '').split(':')[0]} if k and len(k) > 3]
+        keys = [k.lower() for k in {f['title'], (f['title'] or '').split(':')[0]} if k and len(k) > 3]
+        best = None
         for it in items:
-            t = strip_tags(it['title'])
-            if not it['thin'] and any(f'«{k}' in t for k in keys):
-                return it
-        return None
+            t = strip_tags(it['title']).lower()
+            if it['thin'] or not any(f'«{k}' in t for k in keys):
+                continue
+            # a dedicated page (title starts with the film name, a release-date guide) beats a passing mention
+            rank = (2 if any(t.startswith(f'«{k}') for k in keys) else 0) + (1 if 'дата виходу' in t else 0)
+            if best is None or rank > best[0]:
+                best = (rank, it)
+        return best[1] if best else None
     def card(f):
         g = ', '.join((f.get('genres') or [])[:3])
         rt = f"{f['runtime']//60} год {f['runtime']%60:02d} хв" if f.get('runtime') else ''
@@ -662,7 +667,8 @@ def build_afisha(items):
         {"@type": "ListItem", "position": i + 1, "item": {"@type": "Movie", "name": f['title'],
          **({"image": SITE + '/' + f['poster_url'].lstrip('/')} if f.get('poster_url') else {}),
          **({"director": {"@type": "Person", "name": f['director']}} if f.get('director') else {}),
-         **({"description": f['overview']} if f.get('overview') else {})}} for i, f in enumerate(now + soon)]}
+         **({"description": f['overview']} if f.get('overview') else {}),
+         **({"url": SITE + '/a/' + rel(f)['slug'] + '/'} if rel(f) else {})}} for i, f in enumerate(now + soon)]}
     og = f'<meta property="og:image" content="{SITE}/{now[0]["poster_url"]}">' if now and now[0].get('poster_url') else ''
     pg = f"""<!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
