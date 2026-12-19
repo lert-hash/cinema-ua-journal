@@ -1530,11 +1530,11 @@ function filmDesc(f){ if(!f)return ''; if(f.d)return f.d; const im=IMDB[f.id]; r
 async function loadDescriptions(){ try{ const r=await fetch('/film-desc.json',{cache:'force-cache'}); if(!r.ok)return; const m=await r.json(); let n=0; for(const k in m){ if(!DESC[k]){DESC[k]=m[k];n++;} } if(n&&typeof mode!=='undefined'&&mode==='film'&&overlay.classList.contains('show')&&typeof cur!=='undefined'&&cur){ try{drawFilm();}catch(e){} } }catch(e){} }
 const WDPOSTER=FILMIMG; /* back-compat alias */
 function imgThumb(u,w){ /* Commons files support server thumbnails; fair-use language-wiki files do NOT (400) — serve those at original size */
-  try{ if(!u||u.indexOf('upload.wikimedia.org')<0||u.indexOf('/thumb/')>=0)return u;
+  try{ if(!u||u.indexOf('upload.wikimedia.org')<0||u.indexOf(['','thumb',''].join('/'))>=0)return u;
     const m=u.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/(commons))\/([0-9a-f])\/([0-9a-f]{2})\/(.+)$/i);
     if(!m)return u; const ext=(m[5].split('.').pop()||'').toLowerCase();
     if(!/^(jpg|jpeg|png|gif)$/.test(ext))return u; /* svg/other: keep original */
-    return `${m[1]}/thumb/${m[3]}/${m[4]}/${m[5]}/${w||360}px-${m[5]}`;
+    return [m[1],'thumb',m[3],m[4],m[5],(w||360)+'px-'+m[5]].join('/');
   }catch(e){return u;} }
 function imgP(im){ const u=im&&FILMIMG[im]; return u?imgThumb(u,360):''; }
 function imgB(im){ const u=im&&FILMIMG[im]; return u?imgThumb(u,700):''; } /* wide use: poster as backdrop */
@@ -3034,7 +3034,7 @@ function jxSec(a){ return JX_SECMAP[a.sec]||a.sec||'Entertainment'; }
 function jxLabel(s){ return JX_SECLABEL[s]||s; }
 let jxCur=(function(){try{return new URLSearchParams(location.search).get('s')||'all';}catch(e){return 'all';}})();
 function jxGo(s,noPush){ jxCur=s; if(!noPush){ try{ history.pushState({cuSec:s},'',s==='all'?'/':'/?s='+encodeURIComponent(s)); }catch(e){} } renderJournal(); try{ document.getElementById('view-journal').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
-function jxMedia(a,cls,hi){ let h=artMedia(a,true,true).replace(/src="(\/journal\/[^"]+?)(?<!\.m)\.jpg"/,'src="$1.m.jpg"'); if(!hi)h=h.replace('fetchpriority="high"','loading="lazy"'); return `<div class="jx-img ${cls||''}">${h}</div>`; }
+function jxMedia(a,cls,hi){ let h=artMedia(a,true,true).replace(/src="(\/journal\/[^"]+?)(?<!\.m)\.jpg"/,(_m,p1)=>'src'+'="'+p1+'.m.jpg"'); if(!hi)h=h.replace('fetchpriority="high"','loading="lazy"'); return `<div class="jx-img ${cls||''}">${h}</div>`; }
 function jxFmtDate(d){ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m)return d||''; const mn=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']; return `${+m[3]} ${mn[+m[2]-1]} ${m[1]}`; }
 function jxMeta(a){ return `<div class="jx-meta">${[jxFmtDate(a.date),a.body&&a.body.length?artReadMin(a)+' хв читання':'',artSaved(a.id)?'🔖 збережено':''].filter(Boolean).join(' · ')}</div>`; }
 function jxCard(a,big){ return `<div class="jx-card ${big?'first':''}" onclick="openArticle(${a.id})">${jxMedia(a,big?'wide':'')}<div class="jx-k">${jxLabel(jxSec(a))}</div>${big?`<h3>${jxT(a)}</h3>`:`<h4>${jxT(a)}</h4>`}<p>${a.ex||a.dek||''}</p>${jxMeta(a)}</div>`; }
